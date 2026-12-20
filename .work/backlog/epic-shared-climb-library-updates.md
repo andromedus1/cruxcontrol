@@ -42,7 +42,7 @@ downgrade newer local copies or reuse a source revision with different content.
 
 ## Epic context
 
-- Parent: [shared-library epic](../epics/epic-shared-climb-library.md).
+- Parent: [shared-library epic](epic-shared-climb-library.md).
 - Consumes shared identity/revisions and the saved-copy provenance established by
   publication and browse/save. Earlier features must not postpone those contracts.
 
@@ -56,7 +56,7 @@ downgrade newer local copies or reuse a source revision with different content.
 
 ## Research briefs
 
-- [Invited/offline library comparison](../../../.research/analysis/briefs/invited-offline-library.md)
+- [Invited/offline library comparison](../../.research/analysis/briefs/invited-offline-library.md)
   — conflicts, withdrawals, retained copies, revocation and hosted recovery.
 
 ## Foundation references
@@ -67,11 +67,11 @@ downgrade newer local copies or reuse a source revision with different content.
 ## Mockups
 
 - Inherits `.mockups/design-system/` and the approved 2026-09-26 direction.
-- Revision publishing composes [snapshot review](../../../.mockups/flows/share-climb/02-review.html)
+- Revision publishing composes [snapshot review](../../.mockups/flows/share-climb/02-review.html)
   with a revision-specific action and confirmation message.
-- Recipient review composes [climb detail](../../../.mockups/flows/shared-library/04-climb.html)
+- Recipient review composes [climb detail](../../.mockups/flows/shared-library/04-climb.html)
   with an update notice, compact changes summary, and explicit keep/update choices;
-  the separate-copy action reuses [save](../../../.mockups/flows/shared-library/05-save.html).
+  the separate-copy action reuses [save](../../.mockups/flows/shared-library/05-save.html).
 - Withdrawal uses the existing destructive-confirmation pattern and retained-copy
   explanation. No new screen is planned. These variants are not separately rendered;
   AGENTS.md permits existing-component composition without another flow. If detailed

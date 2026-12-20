@@ -12,10 +12,17 @@ research_refs:
   - .research/analysis/briefs/ios-shared-client.md
   - .research/analysis/landscapes/ios-board-client-prior-art.md
 created: 2026-08-02
-updated: 2026-10-09
+updated: 2026-12-20
 ---
 
 # iOS Controller Bridge
+
+## Deferred for the dedicated Android tablet
+
+Resume only if separate personal devices become a product goal again. Recheck the
+[roadmap](roadmap-next-milestones.md), native acceptance evidence and service
+assumptions first. The scope and open gates below belong to that initiative.
+The Android build in `prototypes/ios/` remains active.
 
 ## Brief
 
@@ -27,7 +34,7 @@ support is not delivered; responsive CSS or a simulator build cannot establish i
 
 ## Research gate
 
-The [focused comparison](../../../.research/analysis/briefs/ios-shared-client.md)
+The [focused comparison](../../.research/analysis/briefs/ios-shared-client.md)
 distinguishes Electron desktop delivery, React Native mobile views and a Capacitor
 web-preserving shell. The agent recommendation is to test Capacitor and native BLE
 first; Andrew has not selected a framework migration. Physical board operation,
@@ -35,7 +42,7 @@ durable storage, native sign-in and release/distribution remain unresolved. Reta
 `needs-research` until those consequential contracts are grounded; this comparison
 does not discharge the whole epic's research gate.
 
-The [prior-art scout](../../../.research/analysis/landscapes/ios-board-client-prior-art.md)
+The [prior-art scout](../../.research/analysis/landscapes/ios-board-client-prior-art.md)
 adds a material counterexample: Boardsesh moved from Capacitor to React Native and
 reports improved responsiveness. Grip Connect implements the proposed Capacitor
 Aurora bridge, while Boardsesh retains custom native BLE. These findings support
@@ -87,13 +94,13 @@ The laptop migration is complete. The verified host is macOS 26.6 arm64 with Xco
 27.0 (27A266a), iOS 27.0 simulator runtime (24A434), and an isolated iPhone 17
 simulator. Node 20.20.2 and 22.23.3 are installed through nvm; the shell's global
 Node and developer-directory selection remain unchanged. The owning
-[`ios-simulator-build-smoke`](../../archive/ios-simulator-build-smoke.md) story records
+[`ios-simulator-build-smoke`](../archive/ios-simulator-build-smoke.md) story records
 tooling and startup evidence.
 
 ## Preparation checkpoint
 
 The initial isolated shell preparation is tracked by
-[`ios-prototype-shell`](../../archive/ios-prototype-shell.md). It packages the current
+[`ios-prototype-shell`](../archive/ios-prototype-shell.md). It packages the current
 screens in `prototypes/ios`, with a separate bundle identity and synthetic backup
 fixture. The package now builds, installs, and launches in the simulator. A
 storyboard-backed scene delegate and manifest forward cold and warm URLs through the
@@ -101,7 +108,7 @@ existing Capacitor `ApplicationDelegateProxy`. The observed startup screenshot s
 the controls clear of the status bar, and startup does not request Bluetooth access.
 The prototype guide owns repeatable setup commands and the remaining manual checklist.
 
-[`epic-ios-controller-bridge-native-ble`](../features/epic-ios-controller-bridge-native-ble.md)
+[`epic-ios-controller-bridge-native-ble`](../active/features/epic-ios-controller-bridge-native-ble.md)
 owns native adapter preparation, required review, CI, and merge. It adds a dedicated
 prototype composition root with pinned BLE 8.3.0 and App 8.1.1 plugins, reusing the
 shared UI, controller, codecs, and library. Device selection is explicit and retained
@@ -118,7 +125,7 @@ update. The Name and optional Grade fields use a 16px input size, and simulator
 focus no longer causes horizontal page zoom. The scene's safe-area layout keeps
 controls clear of the status bar.
 
-The [backup export feature](../features/epic-ios-controller-bridge-backup-export.md)
+The [backup export feature](../active/features/epic-ios-controller-bridge-backup-export.md)
 adds Filesystem 8.1.4 and Share 8.0.3, with the native path writing the unchanged
 UTF-8 backup JSON to app cache and passing its file URI to the iOS share sheet.
 Cancellation returns to a usable dialog; the adapter retains its app-owned cache

@@ -10,6 +10,13 @@ phone and Fullride and is in everyday use, with the original climb library impor
 and protected by verified portable and online backups. Local use needs no account or
 application server.
 
+## Next milestone
+
+[One Android tablet at the wall](.work/active/epics/epic-wall-console.md) will
+let everyone use the same Fullride and local library. Tablet layout and hardware
+acceptance are pending. The existing phone stays in use until a verified handoff.
+See the [roadmap](.work/backlog/roadmap-next-milestones.md) for deferred work.
+
 ## What works now
 
 - Create unrestricted climbs on a recognizable 305-hold board, use the four Kilter

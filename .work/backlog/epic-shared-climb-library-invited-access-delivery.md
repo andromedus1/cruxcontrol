@@ -19,7 +19,7 @@ Implement Unit 4 of the parent design: concrete environment configuration, CI-ga
 
 ## Implementation
 
-The [parent feature](../features/epic-shared-climb-library-invited-access.md)
+The [parent feature](epic-shared-climb-library-invited-access.md)
 owns the exact interfaces, files, acceptance criteria, tests, risks and implementation
 order. Follow its corresponding unit; do not duplicate or independently redesign
 the contract here.

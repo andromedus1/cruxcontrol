@@ -828,7 +828,7 @@ native sign-in/API behavior remain acceptance gates.
 
 The [native BLE feature](../../.work/active/features/epic-ios-controller-bridge-native-ble.md)
 owns adapter preparation and its review/CI evidence. The
-[iOS controller epic](../../.work/active/epics/epic-ios-controller-bridge.md)
+[iOS controller epic](../../.work/backlog/epic-ios-controller-bridge.md)
 owns the remaining native acceptance gates. The
 [client comparison](../../.research/analysis/briefs/ios-shared-client.md) and
 [prior-art review](../../.research/analysis/landscapes/ios-board-client-prior-art.md)

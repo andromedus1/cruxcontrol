@@ -8,10 +8,18 @@ depends_on: [epic-climb-browser]
 release_binding: null
 gate_origin: null
 created: 2026-06-13
-updated: 2026-08-02
+updated: 2026-12-20
 ---
 
 # Logbook & Sessions
+
+## Tablet scope
+
+Follow the [wall console](epic-wall-console.md). Before implementation, adapt the
+design below for several climbers sharing one tablet. Track who made each attempt
+without changing the connected board or playlist position. Allow a guest to climb
+without logging. Test attribution across turns, relaunch, export and recovery.
+Review visibility of personal notes before collecting them on a shared screen.
 
 ## Mockups
 

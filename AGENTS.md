@@ -73,9 +73,10 @@ update; he does not need to repeat it.
 ## Roadmap priorities
 
 Before choosing new work, read the [saved next-milestone priorities](.work/backlog/roadmap-next-milestones.md).
-That capture links the owning work items and records the questions to resolve when
-scoping the shared library. Query `work-view` for current delivery state; readiness
-expresses dependencies, not product priority.
+The dedicated Android tablet for the home Fullride is the current target. Preserve
+the shared Android package under `prototypes/ios/` and deferred initiatives.
+Query `work-view` for current delivery state. Readiness expresses dependencies,
+not product priority.
 
 <!-- ux-ui-design:installed -->
 ## UI/UX Design Convention
