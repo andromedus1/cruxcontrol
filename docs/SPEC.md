@@ -2,7 +2,7 @@
 description: CruxControl capabilities, domain model, constraints, and non-functional requirements
 type: planning
 kind: planning
-updated: 2026-12-20
+updated: 2026-12-22
 nav_priority: high
 summary: >
   One Android tablet controls the home Fullride. Local sessions build on the
@@ -314,7 +314,9 @@ operates over, and the constraints it must satisfy. The _why_ lives in
 
 ### 9. Shared wall console (planned)
 
-- Use one landscape Android tablet at the Fullride. Browse an installed catalog
+- Use one handheld Android tablet at the Fullride in portrait or landscape.
+  Keep controls reachable in hand and grades legible on the case kickstand.
+  Browse an installed catalog
   or playlist, inspect the selected climb, light it, advance, and clear the board.
   Keep grade, angle, selection and connection state visible during handoff.
 - Switching climbers should preserve selection, playlist position and connection.

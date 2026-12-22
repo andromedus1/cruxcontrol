@@ -1,6 +1,7 @@
 # First session on the Galaxy Tab A11
 
-The goal is to light a test climb and try a short playlist on the SM-X133.
+Transfer the phone library once, then use the SM-X133 as the sole controller.
+Use it handheld in portrait or landscape, or prop it up on the case kickstand.
 The existing Android app is the baseline. The landscape mockup is a design study.
 
 ## Install on the new tablet
@@ -20,16 +21,65 @@ The existing Android app is the baseline. The landscape mockup is a design study
    [Samsung installation help](https://www.samsung.com/us/support/troubleshoot/TSG10001914/)
    covers Auto Blocker and source permissions. Stop if Android reports an existing
    installation or signature conflict. Never uninstall to force an update.
-4. Stay signed out of CruxControl initially. Leave the owner's backup account
-   and phone library alone. Use disposable test records. The bundled catalog is
-   the older snapshot and requires explicit installation consent.
+4. Keep the tablet signed out of CruxControl and empty through the comparison.
+   If a library already exists, export and validate it separately and pause for
+   reconciliation. Recovery adds missing records and retains existing extras.
+
+## One-time library transfer
+
+1. Identify the actual phone app and tablet separately. With USB debugging,
+   target every command to the confirmed device. Verify the phone package
+   `io.github.andromedus1.cruxcontrol.prototype`, version and signing certificate.
+   If the private APK is missing, inspect the installed phone package with
+   `adb -s "$PHONE" shell pm path io.github.andromedus1.cruxcontrol.prototype`.
+   For a single release 33 base APK, copy that path read-only with `adb pull`
+   targeting the phone. Check the signer, package, version and non-debuggable
+   status before installation. A split install requires all matching parts.
+   Never copy app-private storage or credentials.
+2. Wait for saves and check private backup status. Disconnect the phone from
+   the board. In **Back up & restore** choose **Save library backup file**.
+   Keep a fresh copy in a restricted folder outside Git on the laptop. Validate
+   it below and check the counts against the source. Freeze phone edits.
+3. Transfer the validated file privately to the tablet. Under **Back up & restore**
+   choose **Recover from a file**. Confirm the review matches the expected counts
+   with zero conflicts. Add the climbs and playlists. Stop on any discrepancy.
+4. Reopen the tablet app, export again to a separate file and compare both
+   exports below. This checks IDs, revisions, drafts, finished climbs, Trash,
+   effects and ordered playlist memberships. Never clear either device to retry.
+5. After an exact match, confirm the owner's backup account and retention,
+   sign in on the tablet, verify automatic private protection and keep the
+   portable backup. Install the catalog separately and check catalog entries
+   in playlists, angle and board connection. Keep the phone unchanged and
+   disconnected as a fallback. After tablet edits, take a fresh tablet backup
+   before any rollback. The old phone copy will be stale.
+
+From the repository root using Node 22, set `PHONE_EXPORT` to the private file
+path. Leave `TABLET_EXPORT` unset for the initial check, then set it to the
+independent tablet export and repeat. The command reads files without editing them.
+
+```bash
+node --experimental-strip-types --input-type=module - "${PHONE_EXPORT:?}" "${TABLET_EXPORT:-}" <<'JS'
+import { readFileSync, realpathSync } from 'node:fs';
+import { canonicalSnapshot, decodeLibraryBackup } from './web/src/library-backup/codec.ts';
+const [phone, tablet] = process.argv.slice(2);
+const load = path => decodeLibraryBackup(readFileSync(path, 'utf8'));
+const source = load(phone);
+console.log('Phone records:', source.drafts.length, 'climbs,', source.playlists.length, 'playlists');
+if (!source.drafts.length && !source.playlists.length) throw Error('Unexpected empty phone library');
+if (tablet) {
+  if (realpathSync(phone) === realpathSync(tablet)) throw Error('Need a separate tablet export');
+  if (canonicalSnapshot(source) !== canonicalSnapshot(load(tablet))) throw Error('Stop. Libraries differ.');
+  console.log('Exact library match');
+}
+JS
+```
 
 ## At the wall
 
 - Disconnect the phone from the board. Tap Connect on the tablet, allow Nearby
   devices and choose the Fullride. Verify the selected angle against the wall.
-- Create two distinct test climbs, check the lights against the selected holds,
-  wait for saved status and finish each one. Add both to a playlist. Play through,
+- Select two existing climbs and compare the lights with the displayed holds.
+  Open an existing playlist. Play through,
   swipe in both directions, clear the lights and try reconnecting.
 - Try portrait and landscape. Check hold selection near edges, name entry with the
   keyboard open, the distance to the next control and grade readability from the mat.
@@ -38,15 +88,6 @@ The existing Android app is the baseline. The landscape mockup is a design study
 - Record what felt awkward, orientation, Android version and any failure steps in
   the [wall console item](../.work/active/epics/epic-wall-console.md). Omit personal
   library contents, credentials and device identifiers.
-
-## Before keeping real work
-
-Keep the phone as the authoritative library until an agreed transfer. Decide what
-guests may see. Check backup account ownership, retention and restore behavior
-before allowing tablet uploads. Verify portable export and clean-install recovery
-on a separate test installation. Follow the [preservation rules](../AGENTS.md#phone-updates-and-library-preservation)
-for a fresh validated backup and exact post-transfer comparison. Verify automatic
-private protection on the tablet and keep the phone intact for rollback.
 
 ## Check release 33 on the original build Mac
 

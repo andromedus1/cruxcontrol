@@ -18,8 +18,8 @@ updated: 2026-12-22
 Samsung Galaxy Tab A11 Wi-Fi, gray international SM-X133, 4 GB RAM and 64 GB
 storage. [Samsung specifications](https://www.samsung.com/ph/business/tablets/galaxy-tab-a/galaxy-tab-a11-gray-64gb-sm-x133nzaaxtc/)
 list an 8.7-inch 1340 × 800 panel and Bluetooth 5.3. Measure the actual WebView
-viewport with system bars and keyboard before choosing breakpoints. Try both
-orientations before deciding on a mount.
+viewport with system bars and keyboard before choosing breakpoints. Design for handheld use in both
+orientations and an optional case kickstand. No permanent mount is planned.
 
 Use the [first-session checklist](../../../docs/TABLET.md) with the existing
 private release. Phone acceptance and the landscape mockup do not establish
@@ -44,9 +44,9 @@ slice should preserve the existing connected auto-light and explicit Connect beh
 ## Acceptance plan
 
 - Compare the mock and current build on a representative landscape viewport,
-  then verify legibility, touch reach and mounting position on the chosen tablet.
+  then verify legibility, thumb reach and kickstand readability on the chosen tablet.
   Check Bluetooth support, charging, wake behavior and offline cold start.
-- With a synthetic library, install a catalog, disconnect the network, create and
+- With a separate synthetic test install, install a catalog, disconnect the network, create and
   reopen a climb, play an ordered list and hand off without losing position.
   Confirm the selected climb, angle and connection remain visible.
 - At the wall, verify explicit connect, light, next/previous, effects, clear,
@@ -55,11 +55,12 @@ slice should preserve the existing connected auto-light and explicit Connect beh
 - Decide how to restrict owner actions and which existing records guests may see.
   Profiles supply attribution only. Check backup ownership, retention and restore
   on a separate test installation before any real transfer.
-- For a separately approved handoff, validate a fresh whole-library backup outside
+- For the authorized [one-time handoff](../../../docs/TABLET.md), validate a fresh whole-library backup outside
   Git. Verify IDs, revisions, drafts, finished climbs, Trash, recipes, playlists
   and ordered memberships after restore and update. Check catalog references
   separately. Confirm automatic private protection and independent recovery.
-  Keep the original phone intact for rollback and avoid concurrent edits.
+  After verification retire the phone from daily use. Preserve it for rollback.
+  Only the tablet controls the wall and receives edits.
 
 Local profiles and attempt tracking follow the controller slice. No production
 changes, hardware purchase or library migration are implied by mockup review.

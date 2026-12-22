@@ -2,13 +2,13 @@
 description: CruxControl vision, audience and boundaries
 type: planning
 kind: planning
-updated: 2026-12-20
+updated: 2026-12-22
 nav_priority: high
 summary: >
   One dedicated Android tablet runs Andrew's home Kilter Fullride 7x10.
   Climbers share the wall, the controller and a recoverable local library.
 decisions:
-  - "Optimize the next release for a landscape Android tablet at one wall."
+  - "Optimize the next release for a handheld Android tablet at one wall."
   - "Keep offline sessions independent of guest accounts and personal phones."
   - "Retain independent owner backups, portable files and source-aware catalog updates."
   - "Preserve existing clients and extension points while deferring personal-device collaboration."
@@ -17,7 +17,7 @@ decisions:
 # CruxControl — Vision
 
 Andrew, his partner and friends should be able to walk up to the Fullride, pick a
-problem and start climbing. One Android tablet stays beside the wall. The next
+problem and start climbing. Pass one tablet between climbers or set it on its kickstand. The next
 climber can see what is lit, take a turn or choose another climb without pairing
 a phone. When the network goes down, the session continues.
 
@@ -39,7 +39,7 @@ SQLite and supports private online backup and portable recovery. Its signed-in
 catalog receives optional updates from a weekly Boardsesh-derived build. A tablet
 needs its own proof of usability, Bluetooth reliability and recovery.
 
-Preserve the working phone installation until a deliberate handoff. Keep authored
+Keep the phone intact for rollback after the one-time library transfer. Keep authored
 work portable, respect source permissions and retain the existing board, catalog
 and transport boundaries. The tablet must remain useful without a running Herdr
 server or a network connection after setup.
