@@ -1,7 +1,7 @@
 ---
 id: roadmap-next-milestones
 created: 2026-09-12
-updated: 2026-12-20
+updated: 2026-12-22
 tags: []
 ---
 
@@ -9,7 +9,8 @@ tags: []
 
 Andrew chose a dedicated tablet for the wall. Prioritize the shared, local session.
 Use Android to reuse the proven phone app, native BLE, SQLite, backup and catalog.
-The tablet model, mounting, orientation in use and owner access policy remain open.
+Target the Samsung Galaxy Tab A11 Wi-Fi (SM-X133, 8.7 inches, 4 GB RAM, 64 GB).
+Mounting, orientation in use and owner access policy remain open.
 Start design in landscape. The phone remains the working controller and library
 until an explicitly authorized handoff.
 

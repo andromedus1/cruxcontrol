@@ -8,10 +8,25 @@ depends_on: []
 release_binding: null
 gate_origin: null
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 # Dedicated Android wall console
+
+## Target and first install
+
+Samsung Galaxy Tab A11 Wi-Fi, gray international SM-X133, 4 GB RAM and 64 GB
+storage. [Samsung specifications](https://www.samsung.com/ph/business/tablets/galaxy-tab-a/galaxy-tab-a11-gray-64gb-sm-x133nzaaxtc/)
+list an 8.7-inch 1340 × 800 panel and Bluetooth 5.3. Measure the actual WebView
+viewport with system bars and keyboard before choosing breakpoints. Try both
+orientations before deciding on a mount.
+
+Use the [first-session checklist](../../../docs/TABLET.md) with the existing
+private release. Phone acceptance and the landscape mockup do not establish
+tablet acceptance. On December 22 the shared web editor passed touch creation,
+hold assignment, finish and reload in isolated Chromium sessions at 1340×800,
+1072×600, 893×493, 800×1240 and 640×1032 CSS pixels. The editor required
+vertical scrolling. Check reach and board visibility on device.
 
 ## First session
 
