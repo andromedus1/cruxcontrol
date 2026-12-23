@@ -43,7 +43,7 @@ source updates.
 
 ## Epic context
 
-- Parent: [shared-library epic](../epics/epic-shared-climb-library.md).
+- Parent: [shared-library epic](epic-shared-climb-library.md).
 - Consumes publication snapshots and revisions; establishes backupable local
   provenance for the subsequent explicit-update feature.
 
@@ -59,7 +59,7 @@ source updates.
 
 ## Research briefs
 
-- [Invited/offline library comparison](../../../.research/analysis/briefs/invited-offline-library.md)
+- [Invited/offline library comparison](../../.research/analysis/briefs/invited-offline-library.md)
   — refresh, interrupted reads, offline ownership, recovery and provenance.
 
 ## Foundation references
@@ -70,7 +70,7 @@ source updates.
 ## Mockups
 
 - Inherits `.mockups/design-system/`.
-- Approved 2026-09-26: [browse/save journey](../../../.mockups/flows/shared-library/index.html)
+- Approved 2026-09-26: [browse/save journey](../../.mockups/flows/shared-library/index.html)
   — browse → inspect → existing/new playlist → save confirmation.
 - Search-empty and refresh states are interactive. Other failures reuse the
   existing inline retry treatment; preserve keyboard focus and return context.

@@ -12,10 +12,17 @@ depends_on: [epic-route-creation, epic-playlists, epic-build-effects-hardening-l
 release_binding: null
 gate_origin: null
 created: 2026-09-12
-updated: 2026-10-09
+updated: 2026-12-20
 ---
 
 # Shared contributed climb library
+
+## Deferred for the dedicated Android tablet
+
+Resume only if separate personal devices become a product goal again. Recheck the
+[roadmap](roadmap-next-milestones.md), native acceptance evidence and service
+assumptions first. The scope and open gates below belong to that initiative.
+The Android build in `prototypes/ios/` remains active.
 
 ## Brief
 
@@ -73,7 +80,7 @@ locally owned and exportable.
   the researched fallback if actual account, hostname, or mobile-session constraints
   invalidate that candidate. No infrastructure has been provisioned.
 - **Starting from scratch:** Andrew has no Cloudflare account or domain, confirmed
-  2026-09-26. The checked [cost/setup extension](../../../.research/analysis/briefs/invited-library-hosting-costs.md)
+  2026-09-26. The checked [cost/setup extension](../../.research/analysis/briefs/invited-library-hosting-costs.md)
   still favors testing the candidate on a supplied hostname with provider-delivered
   codes. This is an agent recommendation conditional on the access proof, not a
   purchase, user commitment to a provider, or promise of free operation.
@@ -95,7 +102,7 @@ Native iPhone control belongs to the companion iOS epic and is required for this
 audience; its mobile proof precedes further shared-library work.
 
 Andrew prioritizes Kilter community access ahead of this addition in the
-[saved milestone priorities](../../backlog/roadmap-next-milestones.md). Aim for explicit climb
+[saved milestone priorities](roadmap-next-milestones.md). Aim for explicit climb
 submission, library updates independent of app releases, and personal drafts and
 playlists that remain under each person's control. The main journeys are approved;
 the four child features below own implementation design. Production service selection
@@ -118,7 +125,7 @@ establish an invitation/authentication or collaboration-data design. The output 
 one focused synthesis brief with standard verification and agent judgment inside
 this bounded question; Andrew confirmed this setup on 2026-09-26.
 
-The [comparison brief](../../../.research/analysis/briefs/invited-offline-library.md)
+The [comparison brief](../../.research/analysis/briefs/invited-offline-library.md)
 now supplies that grounding. Its conditional recommendation is an Access-protected
 Worker API with D1 alongside the static application, with Supabase retained as a
 viable option if application-managed accounts/invitations become important. The
@@ -154,14 +161,14 @@ the standing backup/restore process before agent-operated phone maintenance.
 Inherits `.mockups/design-system/` tokens, components, and motion. Polished,
 mobile-first previews with a responsive desktop layout:
 
-- [Both journeys](../../../.mockups/flows/shared-library/index.html) — the review
+- [Both journeys](../../.mockups/flows/shared-library/index.html) — the review
   navigator; primary paths and return links are shown together.
 - **Find and save:** `shared-library/01-entry.html` → `02-sign-in.html` →
   `03-browse.html` → `04-climb.html` → `05-save.html`, under `.mockups/flows/`.
   Email/code entry is illustrative; the final hosted authentication surface depends
   on service selection. Search, angle filtering, existing/new playlist choice, and
   a save confirmation with ordered membership are interactive.
-- [Publish a climb](../../../.mockups/flows/share-climb/index.html):
+- [Publish a climb](../../.mockups/flows/share-climb/index.html):
   `01-your-climb.html` → `02-review.html` → `03-published.html`.
   Review shows the contribution snapshot, audience, attribution, and retained-copy
   rule. Confirmation returns to the shared list with the sample contribution visible.
@@ -215,7 +222,7 @@ test-only feature is created at scope time.
 This is distinct from importing manufacturers' existing community libraries.
 Kilter community catalog access has priority ahead of invited sharing. Adding
 MoonBoard, Tension, and other manufacturers with regularly updated catalogs remains
-longer term, captured in [Multi-Board Providers](../../backlog/epic-multi-board-providers.md).
+longer term, captured in [Multi-Board Providers](epic-multi-board-providers.md).
 
 ## Scope validation
 
@@ -285,16 +292,16 @@ to invited access.
 
 ### Child features
 
-- [Invited access](../features/epic-shared-climb-library-invited-access.md) — enter
+- [Invited access](epic-shared-climb-library-invited-access.md) — enter
   the group with email sign-in, enforce current membership, and preserve local
   sessions through auth failure — depends on: `[]`.
-- [Publish a contribution](../features/epic-shared-climb-library-publish.md) — review
+- [Publish a contribution](epic-shared-climb-library-publish.md) — review
   and explicitly publish an attributed, retry-safe snapshot — depends on:
   `[epic-shared-climb-library-invited-access]`.
-- [Browse and save](../features/epic-shared-climb-library-browse-save.md) — find,
+- [Browse and save](epic-shared-climb-library-browse-save.md) — find,
   inspect, light, and retain compatible contributions in personal playlists —
   depends on: `[epic-shared-climb-library-publish]`.
-- [Explicit updates and withdrawal](../features/epic-shared-climb-library-updates.md)
+- [Explicit updates and withdrawal](epic-shared-climb-library-updates.md)
   — revise or withdraw owned contributions and let recipients choose whether to
   accept updates while retaining their data — depends on:
   `[epic-shared-climb-library-browse-save]`.

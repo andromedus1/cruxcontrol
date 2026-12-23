@@ -2,7 +2,7 @@
 description: CruxControl high-level architecture — modules, data flow, conventions, dependencies, risks
 type: planning
 kind: planning
-updated: 2026-10-20
+updated: 2026-12-20
 nav_priority: high
 summary: >
   High-level architecture for a Kilter-first climbing-board platform: typed board
@@ -13,10 +13,8 @@ summary: >
   Signed-in Android devices can check for and explicitly install newer
   Boardsesh-derived versions from a private endpoint.
   Current-source coverage, freshness, and public binary distribution remain unproven.
-  Catalog work advances on Android/web independently of native iPhone acceptance.
-  An invited contribution library is intended; approved journeys and a verified
-  access/storage comparison guide its bounded collaboration service and retained local copies.
-  An iPhone client proof now precedes further shared-service implementation.
+  The dedicated Android wall console reuses the existing native package.
+  Personal-device collaboration and iPhone delivery are deferred.
   An experimental Capacitor package uses native BLE on Android and iOS. iOS retains
   browser-managed library storage; Android injects a native SQLite library and has
   passed synthetic emulator restore, edit/save, process-relaunch, and same-signature
@@ -32,7 +30,7 @@ decisions:
   - "Board definition, catalog provider, and controller profile are independent boundaries connected by an installation registry."
   - "Provider-native records and provenance are retained beside the normalized read model; catalogs install per provider/layout rather than as one universal bundled database."
   - "BLE byte I/O is isolated behind Web Bluetooth in the PWA and experimental native adapters in the Capacitor Android/iOS package; both reuse API-level-2 and API-level-3 Aurora codecs selected from the connected controller identity."
-  - "The required iPhone path reuses the controller transport boundary; simulator backup round-trip is proven, while iPhone real-board BLE, real-device storage pressure and native authentication remain unverified before invited-sharing service implementation resumes."
+  - "The deferred iPhone path reuses the controller transport boundary; simulator backup round-trip is proven, while iPhone real-board BLE, real-device storage pressure and native authentication remain unverified before invited-sharing service implementation resumes."
   - "Catalog acquisition and local browsing compose existing provider, storage, renderer and controller boundaries without depending on invited access or native iPhone proof."
   - "The first browser explicitly installs and reads an older Fullride snapshot; two OPFS slots and IndexedDB receipt metadata provide bounded recovery, with no automatic source refresh or claim of current coverage."
   - "The generated immutable Fullride definition is the shared geometry, placement identity, role, and LED-mapping authority; private builds may resolve exact-ID/revision calibrated raster artwork while schematics remain the distributable fallback."
@@ -42,7 +40,7 @@ decisions:
   - "Kilter Android Fullride screenshot import analyzes transient pixels on-device, reviews definition-mapped holds locally, and writes ordinary 40-degree drafts while skipping exact duplicates across active climbs and Trash."
   - "PWA updates use an app-owned prompt-mode Workbox registration, shared Web Locks admission, and explicit safe activation gated by local workspace, mutation, play-through, and BLE session lifetimes."
   - "Provider sync remains a separate incremental shared_syncs module; ML trains offline in Python and runs browser inference through ONNX Runtime Web."
-  - "The intended invited library separates authenticated publication and immutable source revisions from retained platform-local copies; production service selection remains conditional on a hosting/session proof."
+  - "The deferred invited library separates authenticated publication and immutable source revisions from retained platform-local copies; production service selection remains conditional on a hosting/session proof."
 ---
 
 # CruxControl — Architecture
@@ -378,7 +376,17 @@ by itself.
 
 ## Data Flow
 
-### Intended shared-library boundary
+### Dedicated wall console (target)
+
+Use the existing React workspace and the Android build in `prototypes/ios/`.
+One foreground controller session drives the Fullride through the existing native
+BLE adapter. The tablet owns the working SQLite library. Changing climbers changes
+local attribution only. Keep catalog installation, owner authentication and backup
+independent of that selection. No server or second client participates in lighting.
+Treat a phone handoff as a verified one-time restore. Keep one active writer and
+check backup ownership and retention before enabling uploads on a second install.
+
+### Deferred personal-device collaboration
 
 The shared contribution library is not implemented. Its design must distinguish
   explicit publication and group updates from platform-local authoring and personal
@@ -390,6 +398,9 @@ as an alternative. The first access capability must validate the actual account,
 hostname, mobile session, and protected API routes before production selection.
 The [iOS client comparison](../.research/analysis/briefs/ios-shared-client.md)
 recommends proving a Capacitor shell before considering a native-view UI migration.
+
+### Existing native package
+
 An isolated [experimental Capacitor shell](../prototypes/ios/README.md) packages the
 existing screens under a separate app identity. Its dedicated entry point composes
 native BLE and lifecycle plugins, disables PWA generation, and omits service-worker
@@ -545,7 +556,7 @@ rendering, browsing, editing, and logging remain testable without hardware or ne
   library. Each client's local storage remains independent. The current hardware edge
   is the board over BLE. A
   future provider adapter may connect to the Kilter sync API, and a narrowly scoped
-  service is allowed for independent private recovery, the intended invited
+  service is allowed for independent private recovery, the deferred invited
   contribution library or a provider constraint demonstrated by research. A private
   backup service holds owner-private recovery copies; group access never grants
   access to them. Any collaboration service owns explicit
@@ -615,7 +626,7 @@ requires a client context). See [briefs/foundation-pwa-sqlite.md](briefs/foundat
   and tested per controller profile.
 - **Catalog scale.** Multiple community catalogs can exceed practical bundle/browser
   limits, so catalogs are partitioned and installed per provider/layout.
-- **iOS control and preservation.** The required iPhone client needs proven native
+- **iOS control and preservation.** A future iPhone client would need proven native
   BLE, local persistence and authentication. Framework documentation does not establish
   board compatibility or storage survival. Retain shared protocol/domain behavior;
   test native lifecycle, export/restore and origin migration without altering the

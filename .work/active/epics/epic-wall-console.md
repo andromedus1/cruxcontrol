@@ -1,0 +1,66 @@
+---
+id: epic-wall-console
+kind: epic
+stage: drafting
+tags: [ui, ble, data]
+parent: null
+depends_on: []
+release_binding: null
+gate_origin: null
+created: 2026-12-20
+updated: 2026-12-22
+---
+
+# Dedicated Android wall console
+
+## Target and first install
+
+Samsung Galaxy Tab A11 Wi-Fi, gray international SM-X133, 4 GB RAM and 64 GB
+storage. [Samsung specifications](https://www.samsung.com/ph/business/tablets/galaxy-tab-a/galaxy-tab-a11-gray-64gb-sm-x133nzaaxtc/)
+list an 8.7-inch 1340 × 800 panel and Bluetooth 5.3. Measure the actual WebView
+viewport with system bars and keyboard before choosing breakpoints. Design for handheld use in both
+orientations and an optional case kickstand. No permanent mount is planned.
+
+Use the [first-session checklist](../../../docs/TABLET.md) with the existing
+private release. Phone acceptance and the landscape mockup do not establish
+tablet acceptance. On December 22 the shared web editor passed touch creation,
+hold assignment, finish and reload in isolated Chromium sessions at 1340×800,
+1072×600, 893×493, 800×1240 and 640×1032 CSS pixels. The editor required
+vertical scrolling. Check reach and board visibility on device.
+
+## First session
+
+Andrew and a guest use one tablet to play through a list on the Fullride. Start
+with the existing Android shell. Preserve the editor, effects, swipe navigation,
+catalog filters, portable sharing and independent recovery paths.
+
+## Mockups
+
+[Landscape play-through](../../../.mockups/screens/epic-wall-console/index.html)
+uses sample data and simulated lighting. Review reach, contrast, board size and
+the distinction between selecting a climb and lighting it. The first production
+slice should preserve the existing connected auto-light and explicit Connect behavior.
+
+## Acceptance plan
+
+- Compare the mock and current build on a representative landscape viewport,
+  then verify legibility, thumb reach and kickstand readability on the chosen tablet.
+  Check Bluetooth support, charging, wake behavior and offline cold start.
+- With a separate synthetic test install, install a catalog, disconnect the network, create and
+  reopen a climb, play an ordered list and hand off without losing position.
+  Confirm the selected climb, angle and connection remain visible.
+- At the wall, verify explicit connect, light, next/previous, effects, clear,
+  interruption, sleep/resume and reconnect. Show failed lighting honestly and
+  keep browsing available. Use one connected controller at a time.
+- Decide how to restrict owner actions and which existing records guests may see.
+  Profiles supply attribution only. Check backup ownership, retention and restore
+  on a separate test installation before any real transfer.
+- For the authorized [one-time handoff](../../../docs/TABLET.md), validate a fresh whole-library backup outside
+  Git. Verify IDs, revisions, drafts, finished climbs, Trash, recipes, playlists
+  and ordered memberships after restore and update. Check catalog references
+  separately. Confirm automatic private protection and independent recovery.
+  After verification retire the phone from daily use. Preserve it for rollback.
+  Only the tablet controls the wall and receives edits.
+
+Local profiles and attempt tracking follow the controller slice. No production
+changes, hardware purchase or library migration are implied by mockup review.

@@ -2,25 +2,20 @@
 description: CruxControl capabilities, domain model, constraints, and non-functional requirements
 type: planning
 kind: planning
-updated: 2026-10-20
+updated: 2026-12-22
 nav_priority: high
 summary: >
-  The capability contract for a Kilter-first, multi-board-capable CruxControl:
-  local board inventory, provider-aware catalogs, BLE control, climb browsing and
-  editing, invited shared contributions, logbook/session tracking, grade prediction,
-  and recommendations in an offline-first client.
+  One Android tablet controls the home Fullride. Local sessions build on the
+  existing editor, playlists, catalog, native BLE and recoverable library.
 decisions:
-  - "The local wall-session loop is implemented; approved invited-library journeys guide access, publication, retained personal copies, and explicit source updates."
-  - "Invited members explicitly publish climbs immediately to their group; personal authoring/playlists remain local and Android plus iPhone board control are required."
+  - "Personal-device collaboration and iPhone delivery are deferred."
   - "The domain model mirrors the official Kilter SQLite schema (climbs, holes/placements, climb_stats)."
   - "The PWA controller requires supported Web Bluetooth; the experimental Capacitor Android/iOS package supplies native BLE adapters, with owner-observed Android/Fullride acceptance passed and physical iPhone acceptance still open."
   - "Grade-prediction target is community consensus difficulty_average from climb_stats."
   - "Playlists are a CruxControl-local construct (no Kilter playlist API): local-first, climb-ID-referenced, shareable, board-playable."
   - "Every climb and layout identity is namespaced by provider and immutable board/layout revision; bare vendor IDs never cross domain boundaries."
   - "The Fullride 7x10 is the acceptance board for the first milestone; additional providers are installed on demand."
-  - "Establish iPhone board control and native storage/authentication contracts before further shared-library implementation."
-  - "The first Kilter community catalog slice is a consented, read-only Fullride browser over an explicitly older offline snapshot; current coverage, source freshness, and public binary distribution remain unproven."
-  - "Kilter community catalog access precedes invited sharing and can ship on Android/web independently of native iPhone hardware acceptance."
+  - "Retain the signed-in Android catalog update path and the older offline snapshot."
   - "Locally authored climbs are unrestricted platform-local aggregates with Draft/Finished status and recoverable Trash; web and iOS use IndexedDB, Android uses native SQLite, and provider publication validation is a separate future boundary."
   - "Kilter Android Fullride screenshots are analyzed and reviewed locally, then imported as ordinary 40-degree drafts without persisting or uploading source images; exact duplicates, including Trash, are skipped."
   - "Current whole-library export is manual and restore is missing-only (atomic on Android, per-store on web/iOS); everyday real authoring requires verified automatic online backup, clean-install recovery and physical owner-phone/Fullride acceptance, with portable files as an independent second path."
@@ -80,9 +75,8 @@ operates over, and the constraints it must satisfy. The _why_ lives in
 
 ### 2. Climb Browser
 
-- Kilter community catalog access is the next major addition, ahead of invited
-  sharing. Its Android/web delivery does not depend on physical iPhone acceptance;
-  native iPhone support keeps its own capability and preservation gates.
+- The tablet uses the existing Android catalog path. Installed climbs remain
+  browsable offline and updates require explicit confirmation.
 - The first slice lazily opens the installed Kilter Fullride catalog on first
   catalog entry. Ordinary local startup does not read catalog
   storage or fetch metadata. The Manage dialog describes the source and size; a
@@ -318,30 +312,19 @@ operates over, and the constraints it must satisfy. The _why_ lives in
 - Distinct from auto-generated circuits (Capability 7, algorithmic) and from
   session tracking (Capability 4, logging attempts).
 
-### 9. Shared Contributed Climb Library (Intended)
+### 9. Shared wall console (planned)
 
-- Serve Andrew's invited partner and friends. Public registration and discovery
-  are outside the first shared-library milestone.
-- Publish a member's explicitly submitted climb immediately to the group, without
-  an approval queue. Only explicitly chosen content is contributed; local autosave
-  does not publish private work.
-- Receive group contributions independently of app releases. Publication availability
-  does not imply instantaneous delivery to every device. Start with explicit online
-  publication and bounded refresh; personal saved copies provide guaranteed offline use.
-- Browse compatible contributions, use them in personal playlists, and control the
-  board on Android and iPhone. The Android web controller exists; the required
-  iPhone path still needs implementation and physical acceptance.
-- Preserve locally authored climbs, list order and membership, saved recipes, Trash,
-  and backup/recovery guarantees. Shared content updates or removals must not silently
-  overwrite private edits or remove personally retained climbs.
-- Authors explicitly revise or withdraw their own contributions; withdrawal controls
-  future distribution and leaves retained copies usable. Recipients review and accept
-  updates explicitly, protecting intervening private edits and preserving list order.
-- Start with operator-managed invitations and access removal for one circle. Local
-  editing and board sessions remain usable if shared sign-in expires or the service
-  is unavailable. Provider selection requires a real hosting/session proof. This
-  capability is not yet delivered. The hosting/session proof must include the chosen
-  native iPhone client; a web-only same-origin proof is insufficient.
+- Use one handheld Android tablet at the Fullride in portrait or landscape.
+  Keep controls reachable in hand and grades legible on the case kickstand.
+  Browse an installed catalog
+  or playlist, inspect the selected climb, light it, advance, and clear the board.
+  Keep grade, angle, selection and connection state visible during handoff.
+- Switching climbers should preserve selection, playlist position and connection.
+  Local names may attribute attempts and sends once logging ships. Anyone with
+  tablet access may see shared data. A name provides no access control.
+- Keep owner backup, account management, restore and destructive actions out of
+  the normal session flow. Resolve owner access before admitting unattended guests.
+- Personal-device publication is [deferred](../.work/backlog/epic-shared-climb-library.md).
 
 ### 10. Private Library Preservation
 
@@ -562,27 +545,14 @@ The model mirrors the official Kilter SQLite schema (see
   [briefs/hardware-and-protocol.md](briefs/hardware-and-protocol.md)).
 - **Reproducible pipelines.** Catalog sync and model training must re-run as the
   catalog grows — not one-off scripts.
-- **Distributable PWA.** The web app is built for static, hosted, installable PWA
-  distribution so a friend can open it from a URL after deployment is configured,
-  with browser-local private data. The PWA has no shared service or accounts;
-  the intended invited library may add a narrowly scoped collaboration service and
-  access mechanism after research. Intended private preservation may likewise use a
-  narrowly scoped backup service; local use must not require either service.
-  Distribution robustness — stable across mainstream Chromium browsers/devices,
-  installable, trivially hostable on static infra (Cloudflare Workers Static Assets) — is a hard
-  requirement; it was the criterion by which the framework (React + Vite) was chosen.
-- **Per-user isolation.** Private drafts, playlists, and future logbook data remain
-  locally usable; configured private backups remain accessible only to their owner.
-  Private backup does not publish content to the invited group. Current playlist sharing
-  uses bounded URL fragments or lossless files; the intended shared library publishes
-  explicit contributions to invited members. Shared access must not expose the rest
-  of a member's local library.
+- **Delivery.** Target the native Android tablet. Preserve the installable PWA,
+  portable playlist sharing and existing phone data. No guest account or hosted
+  collaboration service is needed. Keep private backup access with the owner.
 - **Provider policy.** Acquisition uses public or user-authorized sources and does
   not bypass access controls. Import capability and redistribution are separate
   decisions recorded per provider.
 - **Mobile capability.** Responsive local browsing and editing work on modern phones;
-  logging must do the same when its future milestone ships. The shared-library
-  audience requires direct Android and iPhone board control. Android native library
+  tablet operation requires its own physical validation. Android native library
   storage has passed synthetic emulator restore/edit/save/relaunch/update checks
   and recorded owner-phone preservation/import/backup checks. Independent
   portable recovery and a bounded operator-assisted cloud recovery proof have passed
@@ -594,7 +564,7 @@ The model mirrors the official Kilter SQLite schema (see
   Trash/restore actions or angle changes. Catalog playlist resolution has software
   and emulator coverage. Independent review is complete and required CI passes;
   merge and delivery remain separate.
-  The iPhone path must
+  If iPhone delivery resumes, first
   prove connection/light/clear, interruption recovery, durable local storage,
   whole-library export/restore and native sign-in before claiming support.
   Unsupported transports degrade explicitly to browse-only; that fallback does not

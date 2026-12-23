@@ -2,7 +2,7 @@
 description: Product and engineering principles governing CruxControl decisions
 type: planning
 kind: planning
-updated: 2026-10-10
+updated: 2026-12-20
 nav_priority: high
 summary: >
   Durable decision rules for building CruxControl as a Kilter-first,
@@ -29,8 +29,10 @@ delay a useful Kilter product.
 
 ### The wall session is the product
 
-Optimize the loop at the wall: find or make a climb, light it quickly, climb, record
-the result, and move on. Features that increase phone handling or network dependence
+Design for one Android tablet shared at the Fullride. A guest should be able to
+take the next turn without a phone, sign-in, or a change of Bluetooth controller.
+Keep owner recovery and destructive actions separate from everyday controls.
+Make it easy to find or create a climb, light it, record the result and move on. Features that increase device handling or network dependence
 must justify that friction.
 
 ### Climbers own their work and history

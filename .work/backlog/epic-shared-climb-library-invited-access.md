@@ -21,7 +21,7 @@ updated: 2026-09-27
 
 Andrew requires direct iPhone control and asked to establish iOS support before
 further shared-library work (2026-09-27). This feature and its unimplemented stories
-return to drafting while the [iOS epic](../epics/epic-ios-controller-bridge.md)
+return to drafting while the [iOS epic](epic-ios-controller-bridge.md)
 establishes the native-client direction. The units below remain a web candidate,
 not an implementation-ready native access contract. Revisit origin, session/cookie
 handling, sign-in return, API transport and storage after the mobile proof. Include
@@ -51,7 +51,7 @@ and revise the owning design before growing a provider abstraction.
 
 ## Epic context
 
-- Parent: [shared-library epic](../epics/epic-shared-climb-library.md).
+- Parent: [shared-library epic](epic-shared-climb-library.md).
 - First capability and highest external uncertainty; publication consumes its
   authenticated member boundary. Existing static hosting is groundwork, not proof
   of a protected collaboration service.
@@ -70,9 +70,9 @@ and revise the owning design before growing a provider abstraction.
 
 ## Research briefs
 
-- [Invited/offline library comparison](../../../.research/analysis/briefs/invited-offline-library.md)
+- [Invited/offline library comparison](../../.research/analysis/briefs/invited-offline-library.md)
   — access, revocation, Static Assets identity limitation, session and route proof.
-- [Starting without an account or domain](../../../.research/analysis/briefs/invited-library-hosting-costs.md)
+- [Starting without an account or domain](../../.research/analysis/briefs/invited-library-hosting-costs.md)
   — checked pricing, supplied hostname, provider-delivered codes, and Supabase tradeoffs.
 
 ## Foundation references
@@ -84,8 +84,8 @@ and revise the owning design before growing a provider abstraction.
 ## Mockups
 
 - Inherits `.mockups/design-system/`.
-- Approved 2026-09-26: [entry](../../../.mockups/flows/shared-library/01-entry.html)
-  and [illustrative sign-in](../../../.mockups/flows/shared-library/02-sign-in.html).
+- Approved 2026-09-26: [entry](../../.mockups/flows/shared-library/01-entry.html)
+  and [illustrative sign-in](../../.mockups/flows/shared-library/02-sign-in.html).
 - Preserve all existing workspace destinations and persistent board controls.
   Expiry/error notices reuse existing inline status/retry components; there is no
   new member-management UI.
@@ -173,7 +173,7 @@ required expiry/issue/not-before claims and their time checks. Read only the Acc
 assertion header; never decode without verifying, trust a caller email header, or
 take a key URL from the token. The Static Assets router does not provide `ctx.access`.
 Key-fetch/configuration failures are unavailable, not authenticated. Required claim
-shape is grounded in the [application-token source](../../../.research/attestation/shared-library-cf-application-token.md).
+shape is grounded in the [application-token source](../../.research/attestation/shared-library-cf-application-token.md).
 
 The `members` table stores opaque `id` (primary key), configured `issuer`,
 `invited_email`, nullable `subject`, bounded `display_name`, and `active` (0/1).
@@ -330,7 +330,7 @@ cannot bind production data. Document invite, revoke, explicit identity repair,
 database export/restore, code rollback and schema compatibility. Backups and member
 addresses stay outside Git; a hosted backup never substitutes for a phone backup.
 
-Resolve the existing [artwork-distribution item](../../backlog/idea-kilter-artwork-distribution-rights.md)
+Resolve the existing [artwork-distribution item](idea-kilter-artwork-distribution-rights.md)
 before distributing the real app to a new hosted audience. The stripped auth proof
 does not establish permission to serve the current private/local reference asset.
 
@@ -344,13 +344,13 @@ shortcut. Production selection requires recorded hosted evidence and feature rev
 
 ## Implementation Order and child stories
 
-1. [Service boundary](../stories/epic-shared-climb-library-invited-access-boundary.md)
+1. [Service boundary](epic-shared-climb-library-invited-access-boundary.md)
    — Unit 1 and the local service tooling needed to test it.
-2. [Provider proof](../stories/epic-shared-climb-library-invited-access-provider-proof.md)
+2. [Provider proof](epic-shared-climb-library-invited-access-provider-proof.md)
    — Unit 2, after the boundary; start actual account testing as soon as available.
-3. [Client entry](../stories/epic-shared-climb-library-invited-access-client.md)
+3. [Client entry](epic-shared-climb-library-invited-access-client.md)
    — Unit 3, after the boundary; safe to build disabled while provider proof is pending.
-4. [Delivery and recovery](../stories/epic-shared-climb-library-invited-access-delivery.md)
+4. [Delivery and recovery](epic-shared-climb-library-invited-access-delivery.md)
    — Unit 4, after both provider proof and client entry.
 
 Separate stories are useful because service authorization, physical mobile/provider

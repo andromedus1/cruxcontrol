@@ -31,14 +31,14 @@ catalog work or establish the native contracts required by the sharing milestone
   lint/typechecks, builds, plugin sync, and packaged Chromium library checks.
   [Final PR CI](https://github.com/andromedus1/cruxcontrol/actions/runs/36464443845)
   passed before merge. These results do not establish native iPhone operation.
-- The [iOS epic](../active/epics/epic-ios-controller-bridge.md) remains drafting
+- The [iOS epic](epic-ios-controller-bridge.md) remains drafting
   with its research gate. Native compilation, simulator behavior, real board
   control, durable native storage/backup, sign-in, and distribution remain open.
   Capacitor remains an experiment, not a production framework commitment.
 - Shared-library implementation stays behind the mobile proof. Its accepted
   audience, immediate invited-group publication, retained personal copies with
   explicit updates, and approved mock journeys are preserved in the
-  [owning epic](../active/epics/epic-shared-climb-library.md) and
+  [owning epic](epic-shared-climb-library.md) and
   [priority capture](roadmap-next-milestones.md). Do not restart those decisions.
 
 ## Library and private-file preservation

@@ -1,5 +1,5 @@
 ---
-id: epic-shared-climb-library-invited-access-client
+id: epic-shared-climb-library-invited-access-provider-proof
 kind: story
 stage: drafting
 tags: [ui, security, infra]
@@ -11,20 +11,20 @@ created: 2026-09-26
 updated: 2026-09-27
 ---
 
-# Enter the shared area while preserving local sessions
+# Prove email-code access on the actual provider
 
 ## Brief
 
-Implement Unit 3 of the parent design using the approved entry mockup and existing inline status/retry patterns. Integrate the typed session client, explicit sign-in/check flow, independent local navigation, and service-worker route exclusions.
+Implement Unit 2 of the parent design using an isolated minimal proof shell and fictional membership data. Check real account entitlements, routes, email delivery, request cost/CPU and Android browser/installed-PWA return behavior.
 
 ## Implementation
 
-The [parent feature](../features/epic-shared-climb-library-invited-access.md)
+The [parent feature](epic-shared-climb-library-invited-access.md)
 owns the exact interfaces, files, acceptance criteria, tests, risks and implementation
 order. Follow its corresponding unit; do not duplicate or independently redesign
 the contract here.
 
-Use workspace and controlled-PWA tests to verify editor/playlist preservation, stable board controller identity, correct expired/denied/unavailable handling and safe updates. Keep the rollout opt-in disabled until provider proof and delivery checks complete.
+Andrew has no hosting account or domain. Account setup is an external prerequisite for the live part; local scaffolding can proceed. Record sanitized hosted evidence in the parent. Mocked tests cannot close this story.
 
 ## Design hold
 

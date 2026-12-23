@@ -42,7 +42,7 @@ submission, hidden offline upload queue, or new authoring/lighting stack.
 
 ## Epic context
 
-- Parent: [shared-library epic](../epics/epic-shared-climb-library.md).
+- Parent: [shared-library epic](epic-shared-climb-library.md).
 - Consumes invited access; produces the publication and provenance contract used
   by browse/save and later lifecycle operations.
 
@@ -59,7 +59,7 @@ submission, hidden offline upload queue, or new authoring/lighting stack.
 
 ## Research briefs
 
-- [Invited/offline library comparison](../../../.research/analysis/briefs/invited-offline-library.md)
+- [Invited/offline library comparison](../../.research/analysis/briefs/invited-offline-library.md)
   — immutable revisions, atomic retry identity, primary reads, owner authorization.
 
 ## Foundation references
@@ -70,7 +70,7 @@ submission, hidden offline upload queue, or new authoring/lighting stack.
 ## Mockups
 
 - Inherits `.mockups/design-system/`.
-- Approved 2026-09-26: [publish journey](../../../.mockups/flows/share-climb/index.html)
+- Approved 2026-09-26: [publish journey](../../.mockups/flows/share-climb/index.html)
   — own climb → shared snapshot review → publication confirmation.
 - Reuse the existing inline retry/conflict treatment for failed publication;
   never show success before the service confirms the committed operation.

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CruxControl · Tablet study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1f1f28;color:#fff9ea;font:500 clamp(16px,1.55vw,22px) 'IBM Plex Sans',system-ui,sans-serif}
+header,nav,button,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:10vh;padding:0 3vw;border-bottom:1px solid #54546d}
+b span,small,#grade{color:#e6c384}
+small,.mono{font:600 .76em 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+main{height:90vh;display:grid;grid-template-columns:27fr 44fr 29fr;padding:3vh 3vw;gap:2vw}
+section{display:flex;flex-direction:column;justify-content:center;gap:1.6vh;min-width:0}
+button{font:inherit;color:inherit;background:#2a2a37;border:1px solid #54546d;border-radius:10px;min-height:max(52px,9vh);padding:0 1.25vw;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#e6c384}
+button[aria-pressed=true]{background:#49473e;border-color:#e6c384;color:#e6c384}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #7fb4ca}
+nav button{flex:1;justify-content:center}
+#next{background:#e6c384;color:#1f1f28;font-weight:700}
+svg{height:84vh;width:100%;display:block}
+h1,h2,p{margin:0}
+h1{font-size:2em;line-height:1.1}
+h2{font-size:1.3em;margin-bottom:1.5vh}
+#grade{font-size:3.6em;font-weight:700;line-height:1.1}
+#status{color:#98bb6c}
+#lights{justify-content:center}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.86em;margin:2vh 0}
+.legend i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:8px;background:var(--c)}
+@media(max-width:860px){body{font-size:14px}main{padding:3vh 2vw;gap:1vw}header{padding:0 2vw}button{gap:4px}}
+</style>
+<header><b>Crux<span>Control</span></b><div class="mono">Fullride 7×10 · 40°</div><small>Tablet demo</small></header>
+<main>
+<section id="list" aria-label="Playlist"><small>Playlist</small><h2>Evening circuit</h2></section>
+<svg viewBox="0 0 88 120" role="img" aria-label="Fullride schematic with sample holds"></svg>
+<section>
+<small id="position"></small><h1 id="title"></h1><div id="grade"></div>
+<div class="legend"><div><i style="--c:#98bb6c"></i>Start</div><div><i style="--c:#7fb4ca"></i>Hand</div><div><i style="--c:#d27e99"></i>Finish</div><div><i style="--c:#e6a958"></i>Foot</div></div>
+<p id="status" role="status"></p>
+<button id="lights"></button>
+<nav><button id="prev">‹ Back</button><button id="next">Next ›</button></nav>
+</section>
+</main>
+<script>
+const routes=[
+ ['Low Tide','V2',[4,14,36,45,67,86,107,128,139]],
+ ['Red Shift','V3',[7,17,37,60,69,92,114,126,137]],
+ ['Night Swim','V4',[3,16,39,48,70,93,113,123,138]],
+ ['High Line','V5',[6,19,30,51,73,94,118,127,141]],
+ ['After Hours','V6',[5,15,33,57,80,103,116,124,135]]
+];
+const el=id=>document.getElementById(id);
+let current=1,lit=true;
+function select(i){
+ current=i;lit=true;render();
+}
+routes.forEach(([name,grade],i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<span>'+name+'</span><strong>'+grade+'</strong>';
+ btn.onclick=()=>select(i);
+ el('list').append(btn);
+});
+function render(){
+ const [name,grade,points]=routes[current];
+ document.querySelectorAll('#list button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===current));
+ el('position').textContent='Climb '+(current+1)+' of '+routes.length;
+ el('title').textContent=name;
+ el('grade').textContent=grade;
+ el('prev').disabled=current===0;
+ el('next').disabled=current===routes.length-1;
+ el('status').textContent=lit?'●  Simulated · Lit':'○  Simulated · Clear';
+ el('lights').textContent=lit?'Clear board':'Light climb';
+ let art='<rect width="88" height="120" rx="3" fill="#363646"/>';
+ // Two offset grids represent the 165 hand and 140 smaller placements.
+ for(let i=0;i<305;i++){
+  const small=i>=165,n=small?i-165:i,w=small?10:11,offset=small?8:4;
+  const x=offset+8*(n%w),y=offset+8*Math.floor(n/w);
+  const k=points.indexOf(i),color=['#d27e99','#7fb4ca','#7fb4ca','#7fb4ca','#7fb4ca','#98bb6c','#98bb6c','#e6a958','#e6a958'][k];
+  art+='<g transform="translate('+x+' '+y+') rotate('+((i*137)%180)+')">';
+  if(color)art+='<circle r="3.35" fill="#1f1f28" stroke="'+color+'" stroke-width=".95"/>';
+  art+='<path transform="scale('+(small?.49:1)+')" d="M-2.3 0 Q-2 -2 1 -1.6 Q3 -.9 2 1 Q0 2.4 -2 1Z" fill="'+(color|| (small?'#54546d':'#79798c'))+'"/><circle r=".35" fill="#363646"/></g>';
+ }
+ document.querySelector('svg').innerHTML=art;
+}
+el('prev').onclick=()=>select(current-1);
+el('next').onclick=()=>select(current+1);
+el('lights').onclick=()=>{lit=!lit;render()};
+render();
+</script>
+</html>
