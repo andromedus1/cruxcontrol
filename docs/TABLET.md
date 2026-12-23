@@ -8,7 +8,8 @@ The existing Android app is the baseline. The landscape mockup is a design study
 
 1. Start with a clean tablet setup. Leave the phone app and its storage intact.
    Confirm the model in About tablet, install available Android and WebView
-   updates, then enable Bluetooth.
+   updates, then enable Bluetooth and Location. Release 33 finds no board while
+   Location is off, even when every app permission is granted.
 2. Use the private, signed release 33 from the trusted Android build machine.
    Look for `prototypes/ios/android/app/build/outputs/apk/release/app-release.apk`
    and its adjacent `.apk.build.json` receipt. Confirm version 33, source
@@ -47,7 +48,9 @@ The existing Android app is the baseline. The landscape mockup is a design study
    exports below. This checks IDs, revisions, drafts, finished climbs, Trash,
    effects and ordered playlist memberships. Never clear either device to retry.
 5. After an exact match, confirm the owner's backup account and retention,
-   sign in on the tablet, verify automatic private protection and keep the
+   add that Google account in Android Settings and sign in on the tablet. When
+   Manage asks for a library choice, select **Use this phone's library**; there
+   it means the tablet. Wait for **Online copy checked** and keep the
    portable backup. Install the catalog separately and check catalog entries
    in playlists, angle and board connection. Keep the phone unchanged and
    disconnected as a fallback. After tablet edits, take a fresh tablet backup
@@ -76,7 +79,8 @@ JS
 
 ## At the wall
 
-- Disconnect the phone from the board. Tap Connect on the tablet, allow Nearby
+- Disconnect the phone from the board. Confirm Location is on, or the scan returns
+  nothing. Tap Connect on the tablet, allow Nearby
   devices and choose the Fullride. Verify the selected angle against the wall.
 - Select two existing climbs and compare the lights with the displayed holds.
   Open an existing playlist. Play through,
