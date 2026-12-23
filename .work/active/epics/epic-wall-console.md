@@ -8,7 +8,7 @@ depends_on: []
 release_binding: null
 gate_origin: null
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Dedicated Android wall console
@@ -33,6 +33,21 @@ vertical scrolling. Check reach and board visibility on device.
 Andrew and a guest use one tablet to play through a list on the Fullride. Start
 with the existing Android shell. Preserve the editor, effects, swipe navigation,
 catalog filters, portable sharing and independent recovery paths.
+
+### Setup results, 2026-12-23
+
+- Release 33 installed on the SM-X133 running Android 16. The installed APK
+  digest matched the verified build and its signer matched the phone's recorded signer.
+- The first board scan returned no results with Location off, despite granted
+  permissions. With Location on, the tablet connected to the Fullride. The merged
+  manifest does not declare `neverForLocation` on `BLUETOOTH_SCAN`.
+- Whole-library transfer passed. The tablet export matched the phone export
+  exactly, apart from one unnamed trashed draft created on the tablet.
+- The tablet signed in to the phone's backup account and then asked which library
+  to use. The final **Online copy checked** state was not observed.
+- Still open: confirm online protection, catalog install, lights against displayed
+  holds, playlist play-through, both orientations, sleep/wake and offline use.
+- Follow-up: [tablet wording and Location guidance](../../backlog/idea-tablet-wording-location-guidance.md).
 
 ## Mockups
 
