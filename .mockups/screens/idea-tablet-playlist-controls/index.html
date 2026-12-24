@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fullride · List controls</title>
+<style>
+body{margin:auto;max-width:940px;background:#101518;color:#f3f6f7;font:16px system-ui}
+header,section,article,nav,aside{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid #304042}
+nav{overflow:auto}strong{flex:1}button,input{font:inherit;color:inherit;background:#202b30;border:none;min-height:44px;min-width:44px;border-radius:9px;padding:0 12px;white-space:nowrap}
+.active{background:#93ecc2;color:#101518;font-weight:bold}small{color:#aac4c6}div{padding:8px;background:#182226}input{min-width:0;flex:1}section{flex-wrap:wrap}
+</style>
+<header>Keep screen awake <strong></strong> <small>● Connected</small></header>
+<header><strong>My Climbs　 Lists　 Kilter</strong><button aria-label="Manage backup" data-panel="backup">⋮</button></header>
+<div id="backup" hidden>All changes backed up　<button>Backup history</button></div>
+<section><input placeholder="New list" aria-label="New list"><button>Create list</button><button>Import list</button></section>
+<nav><button class="active">Winter Lights</button><button>Spring Bloom</button><button>Summer Skies</button><button>Autumn Glow</button><button>After Hours</button></nav>
+<section><strong>Winter Lights</strong><button class="active">▶ Play list</button><button data-panel="list" aria-label="List options">⋮</button></section>
+<div id="list" hidden><button>Edit list</button> <button>Share list</button> <button>Delete list</button></div>
+<script>
+for(const [i,name] of ['Evergreen','Candle','Frost','Snowflake','Star'].entries()){
+ document.body.insertAdjacentHTML('beforeend',`<article><strong>${name}</strong><button>View</button><button aria-label="Options for ${name}" data-panel="row${i}">⋮</button></article><div id="row${i}" hidden><button>Edit</button> <button>Move up</button> <button>Move down</button> <button>Remove</button></div>`)
+}
+document.onclick=e=>{const panel=document.getElementById(e.target.dataset.panel);for(const item of document.querySelectorAll('div'))item.hidden=item!==panel||!item.hidden}
+</script></html>
