@@ -49,6 +49,15 @@ fallback. Its library may now be stale.
 node --experimental-strip-types scripts/verify-tablet-art.mjs "$AFTER_EXPORT" "$ART_EXPORT"
 ```
 
+## Disconnect the board
+
+Tap **Disconnect** where **Connect** appeared beside **Keep screen awake**.
+On a narrow screen with climb details open, use the connection row in the
+details panel. Wait for **Board disconnected**. If Android could not confirm
+the release, tap **Retry disconnect**. Disconnect sends no lights-off command.
+Switching apps or locking the screen keeps the board disconnected until you
+choose **Connect** again.
+
 ## Smoke test the release
 
 - Confirm the app finds the board with Location enabled. Use **Play list** on

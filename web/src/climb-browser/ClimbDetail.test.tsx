@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BoardTransportError } from '../board-control/transport';
 import type { BoardLightController, BoardLightState } from '../board-control/light-controller';
 import { kilterFullride7x10Definition as definition } from '../domain/boards/definitions/kilter-fullride-7x10';
 import { ClimbDetail } from './ClimbDetail';
@@ -100,6 +101,22 @@ describe('ClimbDetail', () => {
     });
     render(<ClimbDetail definition={definition} climb={climb} controller={previewing} />);
     expect(screen.getByText('Lighting this climb…')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
+    expect(previewing.disconnect).toHaveBeenCalledOnce();
+    expect(previewing.clear).not.toHaveBeenCalled();
+  });
+
+  it('offers to retry an unconfirmed disconnect without reconnecting', () => {
+    const controller = controllerWith({
+      transport: { status: 'error', device: { id: 'board', name: 'Homewall' },
+        error: new BoardTransportError('disconnected', 'Could not confirm board disconnection.') },
+      operation: 'idle', lastAppliedScene: null, error: null,
+    });
+    render(<ClimbDetail definition={definition} climb={climb} controller={controller} />);
+    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry disconnect' }));
+    expect(controller.disconnect).toHaveBeenCalledOnce();
+    expect(controller.reconnect).not.toHaveBeenCalled();
   });
 });
 

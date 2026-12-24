@@ -61,6 +61,19 @@ describe('bounded capacity runner', () => {
     await expect(running).resolves.toMatchObject({ status: 'cancelled' });
   });
 
+  it('cancels active diagnostics on manual disconnect', async () => {
+    const transport = new MockBoardByteTransport();
+    const controller = createFullrideLightController({ definition: kilterFullride7x10Definition, transport });
+    await controller.requestAndConnect();
+    const running = controller.runCapacityCase!({
+      apiLevel: 3, lightCount: 1, requestedFps: 1, durationMs: 5000, interChunkDelayMs: 0,
+    });
+    await controller.disconnect();
+    await expect(running).resolves.toMatchObject({ status: 'cancelled' });
+    expect(transport.operations.at(-1)?.type).toBe('disconnect');
+    expect(controller.getState().transport.status).toBe('disconnected');
+  });
+
   it('sanitizes transport failures', async () => {
     const transport = new MockBoardByteTransport();
     const controller = createFullrideLightController({

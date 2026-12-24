@@ -450,6 +450,22 @@ describe('native BLE transport contract', () => {
     expect(client.requestDevice).toHaveBeenCalledOnce();
   });
 
+  it('honors a foreground disconnect after wake even with a late native callback', async () => {
+    const { transport, client, callbacks } = fixture();
+    await transport.requestAndConnect();
+    transport.pauseAndroidSession();
+    transport.setForeground(true);
+    await transport.disconnect();
+    callbacks[0]!();
+    expect(transport.getState().status).toBe('disconnected');
+    transport.pauseAndroidSession();
+    transport.setForeground(true);
+    // Pause also runs asynchronous cleanup for sessions without an active link.
+    await vi.waitFor(() => expect(transport.getState().status).toBe('disconnected'));
+    expect(client.connect).toHaveBeenCalledOnce();
+    expect(client.disconnect).toHaveBeenCalledOnce();
+  });
+
   it('does not reopen an explicitly disconnected Android session', async () => {
     const { transport, client } = fixture();
     await transport.requestAndConnect();
