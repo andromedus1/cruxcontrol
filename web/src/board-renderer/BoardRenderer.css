@@ -7,6 +7,11 @@
   touch-action: none;
 }
 
+.board-renderer__viewport[data-page-scroll='true'] {
+  touch-action: pan-y;
+  overscroll-behavior: auto;
+}
+
 .board-renderer__surface {
   min-width: 100%;
 }

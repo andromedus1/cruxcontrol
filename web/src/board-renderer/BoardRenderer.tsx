@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, TouchEvent } from 'react';
 import { apiLevel3ColorHex } from '../domain/boards/colors';
 import type { BoardDefinition, ClimbRole } from '../domain/boards/definition';
@@ -17,6 +17,7 @@ export interface BoardRendererProps {
   readonly lightScene?: LightScene;
   readonly interactionMode?: 'view' | 'select';
   readonly scale?: number;
+  readonly scrollPageWhenFitted?: boolean;
   readonly onScaleChange?: (scale: number) => void;
   readonly labelledBy?: string;
   readonly onPlacementActivate?: (placementId: BoardPlacementId) => void;
@@ -56,6 +57,7 @@ export function BoardRenderer({
   lightScene,
   interactionMode = 'view',
   scale = 1,
+  scrollPageWhenFitted = false,
   onScaleChange,
   labelledBy,
   onPlacementActivate,
@@ -83,6 +85,18 @@ export function BoardRenderer({
   const [focused, setFocused] = useState(definition.placements[0]?.id ?? null);
   const svgRef = useRef<SVGSVGElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  // Keep native one-finger scrolling at Fit. React touch listeners are passive,
+  // so claim only multi-touch gestures here before the browser starts scrolling.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || !scrollPageWhenFitted) return;
+    const claimPinch = (event: globalThis.TouchEvent) => {
+      if (event.touches.length >= 2 && event.cancelable) event.preventDefault();
+    };
+    viewport.addEventListener('touchstart', claimPinch, { passive: false });
+    return () => viewport.removeEventListener('touchstart', claimPinch);
+  }, [scrollPageWhenFitted]);
+
   const gestureRef = useRef<
     | { mode: 'pan'; x: number; y: number; moved: boolean }
     | { mode: 'pinch'; distance: number; scale: number; moved: boolean }
@@ -150,6 +164,7 @@ export function BoardRenderer({
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     if (!onScaleChange) return;
+    suppressClickRef.current = false;
     if (event.touches.length >= 2) {
       gestureRef.current = { mode: 'pinch', distance: touchDistance(event), scale, moved: false };
     } else if (event.touches.length === 1) {
@@ -162,13 +177,13 @@ export function BoardRenderer({
     const viewport = viewportRef.current;
     const gesture = gestureRef.current;
     if (!onScaleChange || !viewport || !gesture) return;
-    event.preventDefault();
     if (event.touches.length >= 2) {
       const distance = touchDistance(event);
       const base =
         gesture.mode === 'pinch'
           ? gesture
           : { mode: 'pinch' as const, distance, scale, moved: false };
+      if (!base.distance) return;
       const nextScale = Math.min(3, Math.max(1, base.scale * (distance / base.distance)));
       const bounds = viewport.getBoundingClientRect();
       const midpointX = (event.touches[0]!.clientX + event.touches[1]!.clientX) / 2 - bounds.left;
@@ -183,8 +198,10 @@ export function BoardRenderer({
       const touch = event.touches[0]!;
       const deltaX = touch.clientX - gesture.x;
       const deltaY = touch.clientY - gesture.y;
-      viewport.scrollLeft -= deltaX;
-      viewport.scrollTop -= deltaY;
+      if (!scrollPageWhenFitted || scale > 1) {
+        viewport.scrollLeft -= deltaX;
+        viewport.scrollTop -= deltaY;
+      }
       gestureRef.current = {
         mode: 'pan',
         x: touch.clientX,
@@ -211,6 +228,8 @@ export function BoardRenderer({
       ref={viewportRef}
       className={`board-renderer__viewport${onScaleChange ? ' board-renderer__viewport--gestures' : ''}`}
       data-scale={scale}
+      data-page-scroll={scrollPageWhenFitted && scale === 1 ? 'true' : undefined}
+      style={scrollPageWhenFitted ? { aspectRatio: `${transform.viewBox.width} / ${transform.viewBox.height}` } : undefined}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
