@@ -539,6 +539,8 @@ describe('CruxControlWorkspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit list' }));
     const name = await screen.findByDisplayValue('Saved list');
     fireEvent.change(name, { target: { value: 'Unsaved list name' } });
+    fireEvent.click(screen.getByRole('button', { name: /My Climbs/ }));
+    expect(screen.getByDisplayValue('Unsaved list name')).toBeVisible();
     view.rerender(<CruxControlWorkspace runtime={{ ...runtime, playlists: { ...runtime.playlists, list: vi.fn().mockRejectedValue(new Error('Temporary read failure')) } }} />);
     expect(await screen.findByText('Temporary read failure')).toBeInTheDocument();
     expect(screen.getByDisplayValue('Unsaved list name')).toBeInTheDocument();
@@ -627,6 +629,13 @@ describe('CruxControlWorkspace', () => {
     const back = () => act(() => { expect(backNavigation.dispatch()).toBe(true); });
     back();
     expect(options).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'List options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play list' }));
+    back();
+    expect(screen.getByRole('button', { name: 'View Original' })).toHaveFocus();
+    back();
+    expect(screen.queryByLabelText('List name')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'View Original' }));
     fireEvent.click(screen.getByRole('button', { name: 'Edit climb' }));
     back();

@@ -152,6 +152,7 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
   const backupButtonRef = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState('');
   const [retryAction, setRetryAction] = useState<RetryAction | null>(null);
+  const [leavingDirtyList, setLeavingDirtyList] = useState(false);
   const [playlistSafety, setPlaylistSafety] = useState<PlaylistSafetyState>(CLEAR_PLAYLIST_SAFETY);
   const [controllerState, setControllerState] = useState<BoardLightState | null>(() => runtime.controller?.getState() ?? null);
   const operationCount = useRef(0);
@@ -229,10 +230,13 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
     return () => { cancelled = true; };
   }, [needsProviderRows, providerReferences, providerRetry, catalogSnapshot.queries, runtime.catalog, runtime.installation.config.angle]);
   const updateBlocksWorkspace = updateSnapshot?.status === 'applying' || updateSnapshot?.status === 'reload-required';
+  useEffect(() => {
+    if (!playlistSafety.dirty) setLeavingDirtyList(false);
+  }, [playlistSafety.dirty]);
   useBackAction(() => {
     if (updateBlocksWorkspace || pendingOperations > 0 || playlistSafety.pendingOperations > 0) return true;
     if (playlistSafety.dirty) {
-      setError('Save your list changes before leaving.');
+      setLeavingDirtyList(true);
       return true;
     }
     return false;
@@ -573,6 +577,10 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
               type="button"
               aria-pressed={collection === value}
               onClick={() => {
+                if (playlistSafety.dirty && value !== collection) {
+                  setLeavingDirtyList(true);
+                  return;
+                }
                 setCollection(value);
                 setPlaylistEditReturn(null);
                 setSelectedKey(null);
@@ -610,6 +618,9 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
           </div>
         )}
       </div>
+      {playlistSafety.dirty && leavingDirtyList && (
+        <p className="workspace-error" role="alert">Save your list changes before leaving.</p>
+      )}
       {error && (
         <div className="workspace-error" role="alert">
           <p>{error}</p>

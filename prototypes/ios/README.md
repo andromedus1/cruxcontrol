@@ -678,7 +678,8 @@ Bluetooth initialization and device selection begin only after explicit **Connec
 The selected device is remembered in memory for the current runtime only; a new
 session must choose again. Android pause lets an active batch finish, expires
 queued batches and blocks new scenes until resume. A peripheral disconnect
-reported during pause permits one attempt on resume for that same device.
+reported during pause or within three seconds after resume permits one
+foreground attempt for that same device.
 Manual disconnect, disposal and interrupted pairing never opt into this retry.
 iOS pause disconnects and requires explicit reconnection. `Info.plist` supplies the Bluetooth usage description
 without adding a background Bluetooth mode.

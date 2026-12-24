@@ -28,6 +28,8 @@ interface RetryState {
 export interface PlaylistEditReturn {
   readonly playlistId: PlaylistId;
   readonly entryKey?: string;
+  readonly rowKey?: string;
+  readonly seconds?: string;
 }
 
 export interface PlaylistLibraryProps {
@@ -106,6 +108,8 @@ export function PlaylistLibrary({
   const [notes, setNotes] = useState('');
   const [playingId, setPlayingId] = useState<PlaylistId | null>(initialView?.entryKey ? initialView.playlistId : null);
   const [resumeEntryKey, setResumeEntryKey] = useState(initialView?.entryKey);
+  const [returnRow, setReturnRow] = useState(initialView?.rowKey);
+  const rowButton = useRef<HTMLButtonElement>(null);
   const [options, setOptions] = useState<string | null>(null);
   const [editingList, setEditingList] = useState(false);
   const optionsTrigger = useRef<HTMLButtonElement | null>(null);
@@ -295,7 +299,7 @@ export function PlaylistLibrary({
   useBackAction(() => {
     if (metadataDirty) return false;
     setEditingList(false);
-  }, editingList, 30);
+  }, editingList && !playingId, 30);
   const resolved = selected ? resolvePlaylistEntries(selected, localClimbs, providerClimbs) : [];
   const localById = new Map(localClimbs.map((climb) => [climb.id, climb]));
   const resolvedCompatibilityIssue = (entry: ResolvedPlaylistEntry) => {
@@ -304,6 +308,14 @@ export function PlaylistLibrary({
     return local ? compatibilityIssue(local) : null;
   };
   const playing = Boolean(selected && selected.id === playingId && resolved.length > 0);
+
+  useLayoutEffect(() => {
+    if (!playing && returnRow) {
+      rowButton.current?.focus({ preventScroll: true });
+      rowButton.current?.scrollIntoView?.({ block: 'nearest' });
+      setReturnRow(undefined);
+    }
+  }, [playing, returnRow]);
 
   useEffect(() => {
     onSafetyStateChange?.({
@@ -422,10 +434,11 @@ export function PlaylistLibrary({
             definition={definition}
             controller={controller}
             compatibilityIssue={resolvedCompatibilityIssue}
-            onExit={() => { setPlayingId(null); setResumeEntryKey(undefined); }}
+            onExit={(key) => { setReturnRow(key); setPlayingId(null); setResumeEntryKey(undefined); }}
+            initialSeconds={resumeEntryKey && selected.id === initialView?.playlistId ? initialView.seconds : undefined}
             initialEntryKey={resumeEntryKey}
             onEditLocalClimb={onEditLocalClimb
-              ? (id, entryKey) => onEditLocalClimb(id, { playlistId: selected.id, entryKey })
+              ? (id, entryKey, seconds) => onEditLocalClimb(id, { playlistId: selected.id, entryKey, seconds })
               : undefined}
           />
         ) : selected ? (
@@ -527,7 +540,7 @@ export function PlaylistLibrary({
                           )}
                         </div>
                         <div className="playlist-entry-actions">
-                          <button type="button" aria-label={`View ${label}`} disabled={unavailable || unsaved}
+                          <button ref={returnRow === entry.key ? rowButton : null} type="button" aria-label={`View ${label}`} disabled={unavailable || unsaved}
                             onClick={() => { setOptions(null); setResumeEntryKey(entry.key); setPlayingId(selected.id); }}>
                             View
                           </button>
@@ -538,7 +551,7 @@ export function PlaylistLibrary({
                             onClick={closeOptions}>
                             {localId && onEditLocalClimb && (
                               <button type="button" disabled={unavailable || unsaved} aria-label={`Edit ${label}`}
-                                onClick={() => onEditLocalClimb(localId, { playlistId: selected.id })}>Edit</button>
+                                onClick={() => onEditLocalClimb(localId, { playlistId: selected.id, rowKey: entry.key })}>Edit</button>
                             )}
                             <button type="button" disabled={index === 0} aria-label={`Move up ${label}`}
                               onClick={() => void moveEntry(selected.id, entry.key, -1)}>Move up</button>

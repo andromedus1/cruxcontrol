@@ -213,12 +213,15 @@ test('persists multi-list membership, manual order, and Trash-safe resolution', 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByLabel('List name', { exact: true })).toHaveCount(0);
   await restored.getByRole('button', { name: 'View Tidal Wave' }).click();
+  await page.getByLabel('Seconds per slide').fill('45');
   await expect(page.getByText('2 of 2')).toBeVisible();
   await page.getByRole('button', { name: 'Edit climb', exact: true }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByText('2 of 2')).toBeVisible();
+  await expect(page.getByLabel('Seconds per slide')).toHaveValue('45');
+  await expect(page.getByRole('button', { name: 'Start slideshow' })).toBeVisible();
   await page.getByRole('button', { name: 'Exit play-through' }).click();
-  await expect(restored).toBeVisible();
+  await expect(restored.getByRole('button', { name: 'View Tidal Wave' })).toBeFocused();
   await page.getByRole('button', { name: 'Play list' }).click();
   await expect(page.getByText('1 of 2')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Moon Arete' })).toBeVisible();

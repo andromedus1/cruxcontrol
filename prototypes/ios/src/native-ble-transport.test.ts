@@ -411,6 +411,32 @@ describe('native BLE transport contract', () => {
     expect(client.writeWithoutResponse).toHaveBeenCalledOnce();
   });
 
+  it('handles delayed Android loss after resume only for the retained connection', async () => {
+    const { client, transport, callbacks } = fixture();
+    await transport.requestAndConnect();
+    transport.pauseAndroidSession();
+    transport.setForeground(true);
+    callbacks[0]!();
+    await vi.waitFor(() => expect(transport.getState().status).toBe('connected'));
+    expect(client.connect).toHaveBeenCalledTimes(2);
+    expect(client.requestDevice).toHaveBeenCalledOnce();
+    callbacks[1]!();
+    expect(transport.getState().status).toBe('disconnected');
+    expect(client.connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry an unrelated Android loss later in the session', async () => {
+    vi.useFakeTimers();
+    const { client, transport, callbacks } = fixture();
+    await transport.requestAndConnect();
+    transport.pauseAndroidSession();
+    transport.setForeground(true);
+    vi.advanceTimersByTime(3100);
+    callbacks[0]!();
+    expect(transport.getState().status).toBe('disconnected');
+    expect(client.connect).toHaveBeenCalledOnce();
+  });
+
   it('stops after one failed resume attempt without reopening the chooser', async () => {
     const { transport, client, callbacks } = fixture();
     await transport.requestAndConnect();

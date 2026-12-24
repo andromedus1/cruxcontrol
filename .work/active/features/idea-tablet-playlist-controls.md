@@ -31,3 +31,8 @@ checks cover portrait and landscape.
 ## Mockups
 
 [Compact list actions](../../../.mockups/screens/idea-tablet-playlist-controls/index.html)
+
+## Review
+
+Guard unsaved list changes on tab switches as well as Android Back. Remove
+the warning when the list becomes clean. Keep real backup errors visible.

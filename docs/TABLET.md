@@ -55,10 +55,11 @@ node --experimental-strip-types scripts/verify-tablet-art.mjs "$AFTER_EXPORT" "$
 - With a climb lit, switch apps and return, then lock and unlock with Keep
   screen awake off. After each, check connection and light a different climb.
   Android keeps an established link and tries once on resume if the device
-  reported a drop while paused. A manual disconnect must survive both tests.
+  reported a drop while paused or within three seconds of wake. A manual disconnect must survive both tests.
   Force-closing the process ends the session.
 - In Lists choose a non-first list and a non-first row. View, edit, save and
-  press Back twice. Expect the climb in context and then its list. Repeat
+  press Back twice. Expect the same climb and slideshow interval with the timer
+  paused, then the selected row in its list. Repeat
   with Android Back. Direct Edit from the row’s ⋮ returns straight to the list.
   Check the same return from a local detail and a filtered Kilter page.
 - Use a separate test draft for animation testing after the export comparison.

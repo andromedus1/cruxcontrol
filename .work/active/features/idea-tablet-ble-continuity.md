@@ -22,3 +22,9 @@ Android retains an established link through pause. New scenes wait for the
 foreground and stale queued batches expire. A native loss during pause permits
 one retry for the same board on resume. Respect Disconnect and runtime close.
 Native tests exercise these transitions. Verify lock and app switching on hardware.
+
+## Review
+
+Android can deliver the disconnect callback after resume. Allow three seconds
+for that report, bound to the retained connection generation. Test both callback
+orders, expiry, a second drop and explicit disconnect.

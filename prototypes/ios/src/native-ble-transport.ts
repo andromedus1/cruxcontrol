@@ -56,6 +56,7 @@ export class NativeBleByteTransport implements BoardByteTransport {
   private foreground = true;
   private pauseEpoch = 0;
   private pausedDeviceId: string | null = null;
+  private resumedLink: { generation: number; until: number } | null = null;
   private queue: Promise<void> = Promise.resolve();
   private cleanup: Promise<void> = Promise.resolve();
 
@@ -94,6 +95,7 @@ export class NativeBleByteTransport implements BoardByteTransport {
     // Retain only an established link. Pending scans and pairing still expire.
     if (!this.foreground) return;
     if (!this.connection) return this.setForeground(false);
+    this.resumedLink = null;
     this.pausedDeviceId = this.connection.device.id;
     this.foreground = false;
     this.pauseEpoch++;
@@ -104,13 +106,17 @@ export class NativeBleByteTransport implements BoardByteTransport {
     const pausedId = this.pausedDeviceId;
     this.pausedDeviceId = null;
     if (!active) this.forceDisconnect();
-    else if (pausedId && this.state.status === 'disconnected' && this.remembered?.id === pausedId) {
+    else if (pausedId && this.connection?.device.id === pausedId) {
+      // Android may deliver the queued GATT loss after the resume event.
+      this.resumedLink = { generation: this.generation, until: performance.now() + 3000 };
+    } else if (pausedId && this.state.status === 'disconnected' && this.remembered?.id === pausedId) {
       // One attempt for a peripheral that dropped while locked. connect publishes errors.
       void this.reconnect(pausedId).catch(() => undefined);
     }
   }
 
   async disconnect(): Promise<void> {
+    this.resumedLink = null;
     this.pausedDeviceId = null;
     const generation = ++this.generation;
     this.connection = null;
@@ -233,6 +239,7 @@ export class NativeBleByteTransport implements BoardByteTransport {
         'Choose a board first. Remembered boards last for this app session.',
       );
     }
+    this.resumedLink = null;
     this.connecting = true;
     this.connection = null;
     const generation = ++this.generation;
@@ -296,14 +303,19 @@ export class NativeBleByteTransport implements BoardByteTransport {
       this.nativeDevice = selected;
       this.publish({ status: 'connecting', device: selected });
       try {
+        const selectedId = selected.id;
         await this.client.connect(
-          selected.id,
+          selectedId,
           () => {
             if (generation !== this.generation) return;
             this.generation += 1;
             this.connection = null;
             this.nativeDevice = null;
             this.publish({ status: 'disconnected', device: selected });
+            const link = this.resumedLink;
+            if (link?.generation === generation && this.foreground && performance.now() <= link.until) {
+              void this.reconnect(selectedId).catch(() => undefined);
+            }
           },
           { timeout: 10_000 },
         );
