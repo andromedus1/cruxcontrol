@@ -294,6 +294,12 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
     } else {
       updateStatus({ phase: mapped.phase, error: mapped.error, account });
     }
+    // A deterministic rejection needs new bytes or a corrected gateway. Foreground
+    // resume and manual retry still reconcile the exact staged snapshot.
+    if (cause instanceof VaultError && cause.code === 'invalid-backup') {
+      clearTimer('retry');
+      return;
+    }
     if (mapped.phase !== 'offline' && mapped.phase !== 'discovery'
       && mapped.phase !== 'recovery-required' && mapped.phase !== 'capacity'
       && mapped.phase !== 'verifying-recovery') scheduleRetry(epoch);
@@ -482,7 +488,7 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
     binding: VaultBinding,
     pending: NonNullable<BackupControl['pending']>,
     listing: VaultListing,
-  ): Promise<Readonly<{ record: PreservationRecord; listing: VaultListing; discovery: boolean }>> {
+  ): Promise<Readonly<{ record: PreservationRecord; listing: VaultListing; discovery: boolean; rejectedId?: string }>> {
     let pendingSnapshot: VaultSnapshot | null;
     try {
       pendingSnapshot = await findPendingRemote(listing, pending);
@@ -496,21 +502,9 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
     if (listingDisagrees((await currentRecord()).control, listing)) {
       return { record: await persistDiscovery(epoch, binding, listing, null), listing, discovery: true };
     }
+    let uploaded: PreservationRecord;
     try {
-      const record = await uploadPending(epoch, binding, pending);
-      const refreshed = decodeVaultListing(await vault.list(binding.uid));
-      assertEpoch(epoch);
-      const expected = record.control.protected
-        ? [...listing.snapshots, record.control.protected.snapshot]
-        : listing.snapshots;
-      if (!sameListing(expected, refreshed.snapshots)) {
-        return {
-          record: await persistDiscovery(epoch, binding, refreshed, null),
-          listing: refreshed,
-          discovery: true,
-        };
-      }
-      return { record, listing: refreshed, discovery: false };
+      uploaded = await uploadPending(epoch, binding, pending);
     } catch (cause) {
       if (cause instanceof VaultError && cause.code === 'conflict') {
         const refreshed = decodeVaultListing(await vault.list(binding.uid));
@@ -521,7 +515,8 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
           discovery: true,
         };
       }
-      if (!(cause instanceof VaultError) || cause.code !== 'staging-missing') throw cause;
+      if (!(cause instanceof VaultError)
+        || (cause.code !== 'staging-missing' && cause.code !== 'invalid-backup')) throw cause;
       assertEpoch(epoch);
       const refreshed = decodeVaultListing(await vault.list(binding.uid));
       assertEpoch(epoch);
@@ -530,9 +525,17 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
         const record = await completeRemotePending(epoch, binding, pending, found);
         return { record, listing: refreshed, discovery: false };
       }
-      if (listingDisagrees((await currentRecord()).control, refreshed)) {
+      const latestRecord = await currentRecord();
+      if (listingDisagrees(latestRecord.control, refreshed)) {
         return { record: await persistDiscovery(epoch, binding, refreshed,
           slotInListing(refreshed, pending.slot) ? pending.slot : null), listing: refreshed, discovery: true };
+      }
+      if (cause.code === 'invalid-backup') {
+        if (latestRecord.revision <= pending.revision || latestRecord.control.pending?.id !== pending.id
+          || !sameBinding(latestRecord.control.binding, binding) || latestRecord.control.admission !== 'active'
+          || !sameListing(listing.snapshots, refreshed.snapshots) || slotInListing(refreshed, pending.slot)) throw cause;
+        // Keep the rejected stage authoritative until its replacement is sealed and committed.
+        return { record: latestRecord, listing: refreshed, discovery: false, rejectedId: pending.id };
       }
       const record = await writeControl(epoch, (latest) => {
         if (!sameBinding(latest.control.binding, binding) || latest.control.pending?.id !== pending.id) return null;
@@ -542,6 +545,19 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
       await safeRetainStaged(binding.uid, [], epoch);
       return { record, listing: refreshed, discovery: false };
     }
+    const refreshed = decodeVaultListing(await vault.list(binding.uid));
+    assertEpoch(epoch);
+    const expected = uploaded.control.protected
+      ? [...listing.snapshots, uploaded.control.protected.snapshot]
+      : listing.snapshots;
+    if (!sameListing(expected, refreshed.snapshots)) {
+      return {
+        record: await persistDiscovery(epoch, binding, refreshed, null),
+        listing: refreshed,
+        discovery: true,
+      };
+    }
+    return { record: uploaded, listing: refreshed, discovery: false };
   }
 
   async function settlePendingForAdmission(
@@ -627,6 +643,7 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
     binding: VaultBinding,
     record: PreservationRecord,
     listing: VaultListing,
+    rejectedId?: string,
   ): Promise<Readonly<{ record: PreservationRecord; listing: VaultListing; attempted: boolean }>> {
     const captured = await preservation.capture();
     assertEpoch(epoch);
@@ -639,12 +656,15 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
         current.localSaveFailed, error));
       return { record, listing, attempted: false };
     }
-    if (record.control.pending) return { record, listing, attempted: false };
+    const previous = record.control.pending;
+    if (previous && (previous.id !== rejectedId || captured.revision <= previous.revision)) {
+      throw new VaultError('conflict');
+    }
     if (record.control.protected?.revision === captured.revision) {
       publishFromRecord('protected', record, lastAccountStatus?.account ?? null);
       return { record, listing, attempted: false };
     }
-    const slot = nextSlot(listing);
+    const slot = previous?.slot ?? nextSlot(listing);
     if (slot === null) {
       publishFromRecord('capacity', record, lastAccountStatus?.account ?? null,
         `All ${VAULT_CAPACITY.slots} backup slots are in use. Existing backups were kept.`);
@@ -655,7 +675,7 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
     assertEpoch(epoch);
     const expectedHash = await sha256(text);
     if (staged.bytes !== new TextEncoder().encode(text).byteLength || staged.sha256 !== expectedHash) {
-      await safeRetainStaged(binding.uid, [], epoch);
+      await safeRetainStaged(binding.uid, previous ? [previous.id] : [], epoch);
       throw new VaultError('invalid-response');
     }
     const capturedAt = now().toISOString();
@@ -668,7 +688,8 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
     });
     const pendingRecord = await writeControl(epoch, (latest) => {
       if (!sameBinding(latest.control.binding, binding) || latest.control.admission !== 'active'
-        || latest.control.pending !== null) return null;
+        || latest.control.pending?.id !== rejectedId
+        || !sameListing(latest.control.history, record.control.history)) return null;
       return controlWith(latest.control, { pending });
     });
     if (!pendingRecord || pendingRecord.control.pending?.id !== staged.id) {
@@ -810,8 +831,10 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
         return;
       }
       await safeRetainStaged(binding.uid, record.control.pending ? [record.control.pending.id] : [], epoch);
+      let rejectedId: string | undefined;
       if (record.control.pending) {
         const resolved = await recoverOrUploadPending(epoch, binding, record.control.pending, listing);
+        rejectedId = resolved.rejectedId;
         record = resolved.record;
         listing = resolved.listing;
         if (resolved.discovery) {
@@ -826,7 +849,7 @@ export function createAutomaticBackup(options: AutomaticBackupOptions): Automati
         scheduleCommittedChange();
         return;
       }
-      const result = await captureAndUpload(epoch, binding, record, listing);
+      const result = await captureAndUpload(epoch, binding, record, listing, rejectedId);
       record = result.record;
       if (!result.attempted) return;
       const latest = await preservation.read();

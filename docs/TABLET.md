@@ -11,6 +11,9 @@ fallback. Its library may now be stale.
    JSON and PNG pairs in `examples/`. Use the laptop's retained private signing
    credentials, Firebase config and catalog input. Keep all private files outside
    Git. No need to copy the pictures separately.
+   Run `node prototypes/firebase-vault/check-live-codec.mjs` before installation.
+   Investigate drift or a missing fingerprint with the
+   [gateway procedure](../prototypes/firebase-vault/README.md#refresh-the-existing-library-gateway).
 2. Target the confirmed SM-X133 only. Verify the installed native package
    `io.github.andromedus1.cruxcontrol.prototype`, version and signer. Wait for saves,
    leave the editor and play-through, disconnect the board and check online backup.

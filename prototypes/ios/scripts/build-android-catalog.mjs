@@ -1,3 +1,4 @@
+import { compareLiveCodec } from '../../firebase-vault/codec-identity.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
@@ -26,6 +27,12 @@ function sourceBoundary() {
 }
 const buildStarted = sourceBoundary();
 if (variant !== 'debug') requireSigningEnvironment(process.env);
+let vaultCodec;
+if (variant === 'release') {
+  vaultCodec = await compareLiveCodec().catch(() => ({ status: 'unreachable' }));
+  if (vaultCodec.status === 'drift') throw new Error('Vault codec drift. Update the private gateway before release.');
+  if (vaultCodec.status !== 'match') console.warn('Vault codec could not be verified. Check the deployed bundle before installation.', vaultCodec.status);
+}
 if (variant === 'signedProof') console.warn('SYNTHETIC SIGNED PROOF ONLY: WebView debugging enabled. Never distribute this variant for daily authoring.');
 if (sourceFile) {
   // Reject before a web build or any package mutation. The committed manifest is
@@ -49,5 +56,5 @@ if (!syncOnly) {
   const buildFinished = sourceBoundary();
   const sourceCommit = buildStarted.sourceCommit;
   const sourceClean = buildStarted.trackedClean && buildFinished.trackedClean && buildStarted.sourceCommit === buildFinished.sourceCommit;
-  await writeFile(`${apk}.build.json`, JSON.stringify({ sourceCommit, sourceClean, buildStarted, buildFinished, variant, versionCode: versionCode ?? '1', privateCatalog: Boolean(sourceFile), vault, apkSha256: createHash('sha256').update(await readFile(apk)).digest('hex') }, null, 2));
+  await writeFile(`${apk}.build.json`, JSON.stringify({ sourceCommit, sourceClean, buildStarted, buildFinished, variant, versionCode: versionCode ?? '1', privateCatalog: Boolean(sourceFile), vault, vaultCodec, apkSha256: createHash('sha256').update(await readFile(apk)).digest('hex') }, null, 2));
 }

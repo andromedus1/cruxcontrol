@@ -349,8 +349,12 @@ barrier precede renewed uploads. Foreground scheduling coalesces changes for 30
 seconds with a 60-second maximum wait; it makes no Android background-execution
 promise. Status, Manage, account, history and recovery surfaces expose exact
 protected revisions, pending offline changes, retained-copy capacity and retry.
-Foreground retry uses 5/15/60-second backoff and resumes on foreground/network
-changes. Recovery reviews a retained copy and blocks uploads until atomic restore
+Transient failures retry at 5/15/60 seconds and on foreground/network changes.
+A rejected upload keeps its sealed bytes without a timed retry. If retry still
+rejects it, only a newer nonempty revision can replace it after a fresh unchanged
+listing confirms the slot remains empty. The app seals and verifies the new
+stage before atomically replacing the pending reference. An exact remote match
+still requires verified readback. See the [gateway release check](../prototypes/firebase-vault/README.md#refresh-the-existing-library-gateway). Recovery reviews a retained copy and blocks uploads until atomic restore
 and verification complete. Local recovery verification runs before network and
 account admission and can retry offline or signed out; an actual content mismatch
 keeps the recovery hold. An admitted library that becomes empty while retained

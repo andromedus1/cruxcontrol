@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { codecIdentity } from './codec-identity.mjs';
 import { PROJECT_ID, BUCKET, SERVICE_ACCOUNT, FUNCTION_NAME, FUNCTION_OPTIONS } from './gateway/settings.mjs';
 
 const [evidenceFile, outputDirectory, projectId] = process.argv.slice(2);
@@ -23,6 +24,8 @@ if (destination === root || destination.startsWith(`${root}/`)) {
 }
 const gateway = new URL('./gateway/', import.meta.url);
 const bundle = await readFile(new URL('lib/index.mjs', gateway));
+const codec = await codecIdentity();
+assert(bundle.includes(codec), 'Stale vault bundle. Rebuild the gateway from this checkout.');
 const lock = await readFile(new URL('package-lock.json', gateway));
 const sourcePackage = JSON.parse(await readFile(new URL('package.json', gateway), 'utf8'));
 // The already-built artifact needs no source tree or build tools at runtime.
@@ -38,7 +41,7 @@ await save(`functions/.env.${PROJECT_ID}`, `VAULT_OWNER_UID=${JSON.stringify(evi
 await save('firebase.json', json({ functions: [{ source: 'functions', codebase: 'private-vault-proof',
   runtime: 'nodejs22', ignore: ['node_modules', '.git', '.env*', '*-debug.log'] }] }));
 await save('resource-plan.json', json({
-  projectId: PROJECT_ID, billingRequired: true, deployed: false,
+  codec, projectId: PROJECT_ID, billingRequired: true, deployed: false,
   artifactSha256: createHash('sha256').update(bundle).digest('hex'),
   dependencyLockSha256: createHash('sha256').update(lock).digest('hex'),
   function: { name: FUNCTION_NAME, ...FUNCTION_OPTIONS },
