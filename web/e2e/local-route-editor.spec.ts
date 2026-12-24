@@ -366,3 +366,24 @@ test('imports Winter Lights as eight editable pictures and advances the slidesho
   await page.getByRole('button', { name: /Edit/ }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Snow Day');
 });
+
+test('previews each built-in collection offline and writes only the confirmed list', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Lists.*0 lists/ }).click();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await page.getByRole('button', { name: /Lists.*0 lists/ }).click();
+  await page.getByRole('button', { name: 'Import list' }).click();
+  await page.context().setOffline(true);
+  for (const name of ['Spring Bloom', 'Summer Skies', 'Autumn Glow', 'After Hours', 'Winter Lights']) {
+    await page.getByLabel('Wall art collection').selectOption(name);
+    await expect(page.getByRole('heading', { name: name + ' • Images' })).toBeVisible();
+    await expect.poll(() => page.locator('.playlist-art-preview').evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    expect(await readStoredClimbs(page)).toHaveLength(0);
+    expect(await readStoredPlaylists(page)).toHaveLength(0);
+  }
+  await page.getByRole('button', { name: 'Import as new list' }).click();
+  await expect(page.getByRole('button', { name: /Winter Lights.*8 climbs/ })).toBeVisible();
+  expect(await readStoredClimbs(page)).toHaveLength(8);
+  expect(await readStoredPlaylists(page)).toHaveLength(1);
+});

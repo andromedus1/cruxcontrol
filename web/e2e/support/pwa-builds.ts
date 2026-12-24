@@ -52,6 +52,7 @@ async function copyCurrentSource(destination: string): Promise<void> {
     'package.json',
     'package-lock.json',
     'web',
+    'examples', // Built-in wall art JSON and preview images.
     'docs/kilter_fullride_7x10.png',
     // Production CSS imports the token sheet from the mockup design system;
     // retain that source dependency while keeping the fixture copy bounded.

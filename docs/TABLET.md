@@ -1,77 +1,60 @@
-# First session on the Galaxy Tab A11
+# Galaxy Tab A11 wall controller
 
-Transfer the phone library once, then use the SM-X133 as the sole controller.
-Use it handheld in portrait or landscape, or prop it up on the case kickstand.
-The existing Android app is the baseline. The landscape mockup is a design study.
+The SM-X133 is the working library and controller. Use it handheld in portrait
+or landscape, or prop it up on the case kickstand. Keep the old phone intact as a
+fallback. Its library may now be stale.
 
-## Install on the new tablet
+## Update the existing tablet from the laptop
 
-1. Start with a clean tablet setup. Leave the phone app and its storage intact.
-   Confirm the model in About tablet, install available Android and WebView
-   updates, then enable Bluetooth and Location. Release 33 finds no board while
-   Location is off, even when every app permission is granted.
-2. Use the private, signed release 33 from the trusted Android build machine.
-   Look for `prototypes/ios/android/app/build/outputs/apk/release/app-release.apk`
-   and its adjacent `.apk.build.json` receipt. Confirm version 33, source
-   `f5d2811`, matching SHA-256 and the retained release signer. See the
-   [release recipe](../prototypes/ios/README.md#android-interaction-and-retained-private-signing)
-   if a rebuild is needed. Keep the APK and receipt private and outside Git.
-3. Transfer only the verified APK over USB file transfer to Downloads. On the
-   tablet open My Files → Downloads and tap the APK. If needed, temporarily
-   allow installs from My Files, then revoke that permission after installation.
-   [Samsung installation help](https://www.samsung.com/us/support/troubleshoot/TSG10001914/)
-   covers Auto Blocker and source permissions. Stop if Android reports an existing
-   installation or signature conflict. Never uninstall to force an update.
-4. Keep the tablet signed out of CruxControl and empty through the comparison.
-   If a library already exists, export and validate it separately and pause for
-   reconciliation. Recovery adds missing records and retains existing extras.
+1. Fetch GitHub and confirm the chosen revision includes the intended changes.
+   For the artwork update, check for `web/src/playlists/wall-art.ts` and all five
+   JSON and PNG pairs in `examples/`. Use the laptop's retained private signing
+   credentials, Firebase config and catalog input. Keep all private files outside
+   Git. No need to copy the pictures separately.
+2. Target the confirmed SM-X133 only. Verify the installed native package
+   `io.github.andromedus1.cruxcontrol.prototype`, version and signer. Wait for saves,
+   leave the editor and play-through, disconnect the board and check online backup.
+   In **Back up & restore** choose **Save library backup file**. Save and validate
+   a fresh tablet export in a private laptop directory before the update.
+3. Use the [private release recipe](../prototypes/ios/README.md#android-interaction-and-retained-private-signing)
+   with a higher version code and the same application ID and signer. Verify the
+   APK, signer, non-debuggable release variant, catalog, backup scope and receipt.
+   Install in place with `adb -s "$TABLET" install -r "$APK"`. Stop on mismatch.
+   Never uninstall, clear storage, downgrade, or restore the phone export over
+   the current tablet library.
+4. Reopen and export the tablet library to a **second** file. Use the comparison
+   below with the pre-update and post-update files. Require an exact match before
+   adding artwork. Verify the existing Images list, catalog and backup state.
+5. Andrew wants **Winter Lights** added at this handoff. Check whether it already
+   exists before importing. Choose **Lists → Import list → Wall art collection →
+   Winter Lights**. Review eight new local pictures, then **Import as new list**
+   once. The other four packs are optional. Keep the original Images list and
+   all pre-existing climbs untouched.
+6. Export once more. Confirm the only additions are the intended list and its
+   eight new editable members in preview order, with original IDs, contents
+   and ordering preserved for all prior records. Confirm online protection for
+   the updated library. Test **Play list → Start slideshow** at a short interval,
+   pause, inspect static lighting and verify Snake food and growth separately.
+   Use **Keep screen awake** for ongoing display. The presentation pauses when hidden.
 
-## One-time library transfer
+## Compare two exports
 
-1. Identify the actual phone app and tablet separately. With USB debugging,
-   target every command to the confirmed device. Verify the phone package
-   `io.github.andromedus1.cruxcontrol.prototype`, version and signing certificate.
-   If the private APK is missing, inspect the installed phone package with
-   `adb -s "$PHONE" shell pm path io.github.andromedus1.cruxcontrol.prototype`.
-   For a single release 33 base APK, copy that path read-only with `adb pull`
-   targeting the phone. Check the signer, package, version and non-debuggable
-   status before installation. A split install requires all matching parts.
-   Never copy app-private storage or credentials.
-2. Wait for saves and check private backup status. Disconnect the phone from
-   the board. In **Back up & restore** choose **Save library backup file**.
-   Keep a fresh copy in a restricted folder outside Git on the laptop. Validate
-   it below and check the counts against the source. Freeze phone edits.
-3. Transfer the validated file privately to the tablet. Under **Back up & restore**
-   choose **Recover from a file**. Confirm the review matches the expected counts
-   with zero conflicts. Add the climbs and playlists. Stop on any discrepancy.
-4. Reopen the tablet app, export again to a separate file and compare both
-   exports below. This checks IDs, revisions, drafts, finished climbs, Trash,
-   effects and ordered playlist memberships. Never clear either device to retry.
-5. After an exact match, confirm the owner's backup account and retention,
-   add that Google account in Android Settings and sign in on the tablet. When
-   Manage asks for a library choice, select **Use this phone's library**; there
-   it means the tablet. Wait for **Online copy checked** and keep the
-   portable backup. Install the catalog separately and check catalog entries
-   in playlists, angle and board connection. Keep the phone unchanged and
-   disconnected as a fallback. After tablet edits, take a fresh tablet backup
-   before any rollback. The old phone copy will be stale.
-
-From the repository root using Node 22, set `PHONE_EXPORT` to the private file
-path. Leave `TABLET_EXPORT` unset for the initial check, then set it to the
-independent tablet export and repeat. The command reads files without editing them.
+From the repository root with Node 22, set `BEFORE_EXPORT` to the first private
+file. Leave `AFTER_EXPORT` unset for initial validation, then set it to the
+independent second export for the exact check before importing any collections.
 
 ```bash
-node --experimental-strip-types --input-type=module - "${PHONE_EXPORT:?}" "${TABLET_EXPORT:-}" <<'JS'
+node --experimental-strip-types --input-type=module - "${BEFORE_EXPORT:?}" "${AFTER_EXPORT:-}" <<'JS'
 import { readFileSync, realpathSync } from 'node:fs';
 import { canonicalSnapshot, decodeLibraryBackup } from './web/src/library-backup/codec.ts';
-const [phone, tablet] = process.argv.slice(2);
+const [before, after] = process.argv.slice(2);
 const load = path => decodeLibraryBackup(readFileSync(path, 'utf8'));
-const source = load(phone);
-console.log('Phone records:', source.drafts.length, 'climbs,', source.playlists.length, 'playlists');
-if (!source.drafts.length && !source.playlists.length) throw Error('Unexpected empty phone library');
-if (tablet) {
-  if (realpathSync(phone) === realpathSync(tablet)) throw Error('Need a separate tablet export');
-  if (canonicalSnapshot(source) !== canonicalSnapshot(load(tablet))) throw Error('Stop. Libraries differ.');
+const source = load(before);
+console.log('Source records:', source.drafts.length, 'climbs,', source.playlists.length, 'playlists');
+if (!source.drafts.length && !source.playlists.length) throw Error('Unexpected empty source library');
+if (after) {
+  if (realpathSync(before) === realpathSync(after)) throw Error('Need a separate tablet export');
+  if (canonicalSnapshot(source) !== canonicalSnapshot(load(after))) throw Error('Stop. Libraries differ.');
   console.log('Exact library match');
 }
 JS
@@ -93,7 +76,64 @@ JS
   the [wall console item](../.work/active/epics/epic-wall-console.md). Omit personal
   library contents, credentials and device identifiers.
 
-## Check release 33 on the original build Mac
+## Initial setup and phone migration reference
+
+These steps apply only to first installation on an empty tablet. Skip them
+for routine updates.
+
+### Install on the new tablet
+
+1. Start with a clean tablet setup. Leave the phone app and its storage intact.
+   Confirm the model in About tablet, install available Android and WebView
+   updates, then enable Bluetooth and Location. Release 33 finds no board while
+   Location is off, even when every app permission is granted.
+2. Use the private, signed release 33 from the trusted Android build machine.
+   Look for `prototypes/ios/android/app/build/outputs/apk/release/app-release.apk`
+   and its adjacent `.apk.build.json` receipt. Confirm version 33, source
+   `f5d2811`, matching SHA-256 and the retained release signer. See the
+   [release recipe](../prototypes/ios/README.md#android-interaction-and-retained-private-signing)
+   if a rebuild is needed. Keep the APK and receipt private and outside Git.
+3. Transfer only the verified APK over USB file transfer to Downloads. On the
+   tablet open My Files → Downloads and tap the APK. If needed, temporarily
+   allow installs from My Files, then revoke that permission after installation.
+   [Samsung installation help](https://www.samsung.com/us/support/troubleshoot/TSG10001914/)
+   covers Auto Blocker and source permissions. Stop if Android reports an existing
+   installation or signature conflict. Never uninstall to force an update.
+4. Keep the tablet signed out of CruxControl and empty through the comparison.
+   If a library already exists, export and validate it separately and pause for
+   reconciliation. Recovery adds missing records and retains existing extras.
+
+### One-time library transfer
+
+1. Identify the actual phone app and tablet separately. With USB debugging,
+   target every command to the confirmed device. Verify the phone package
+   `io.github.andromedus1.cruxcontrol.prototype`, version and signing certificate.
+   If the private APK is missing, inspect the installed phone package with
+   `adb -s "$PHONE" shell pm path io.github.andromedus1.cruxcontrol.prototype`.
+   For a single release 33 base APK, copy that path read-only with `adb pull`
+   targeting the phone. Check the signer, package, version and non-debuggable
+   status before installation. A split install requires all matching parts.
+   Never copy app-private storage or credentials.
+2. Wait for saves and check private backup status. Disconnect the phone from
+   the board. In **Back up & restore** choose **Save library backup file**.
+   Keep a fresh copy in a restricted folder outside Git on the laptop. Validate
+   it above and check the counts against the source. Freeze phone edits.
+3. Transfer the validated file privately to the tablet. Under **Back up & restore**
+   choose **Recover from a file**. Confirm the review matches the expected counts
+   with zero conflicts. Add the climbs and playlists. Stop on any discrepancy.
+4. Reopen the tablet app, export again to a separate file and compare both
+   exports above. This checks IDs, revisions, drafts, finished climbs, Trash,
+   effects and ordered playlist memberships. Never clear either device to retry.
+5. After an exact match, confirm the owner's backup account and retention,
+   add that Google account in Android Settings and sign in on the tablet. When
+   Manage asks for a library choice, select **Use this phone's library**; there
+   it means the tablet. Wait for **Online copy checked** and keep the
+   portable backup. Install the catalog separately and check catalog entries
+   in playlists, angle and board connection. Keep the phone unchanged and
+   disconnected as a fallback. After tablet edits, take a fresh tablet backup
+   before any rollback. The old phone copy will be stale.
+
+### Check release 33 on the original build Mac
 
 Run from the repository root with the Android build environment loaded. This
 reads the build outputs locally without connecting to a device. Compare the

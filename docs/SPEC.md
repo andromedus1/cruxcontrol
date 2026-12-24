@@ -311,6 +311,10 @@ operates over, and the constraints it must satisfy. The _why_ lives in
   Swipes and ArrowLeft/ArrowRight step through the same order and ends as Previous and
   Next, including unavailable entries.
   Without a board connection the playlist is still fully usable for browsing/sharing.
+- Fullride offers five offline wall art collections in Import list. Each contains
+  eight editable pictures. Preview is read-only. Explicit confirmation uses the
+  portable playlist importer and creates separate local copies. App updates alone
+  never populate the library.
 - Slideshow advances through two or more entries in playlist order, looping to
   the first after the last. Cadence is an in-session setting of 3–3600 seconds,
   default 10. Manual moves restart the countdown. Pause retains the position.

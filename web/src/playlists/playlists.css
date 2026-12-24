@@ -262,6 +262,7 @@
 }
 
 .playlist-portable-link textarea,
+.playlist-portable-file select,
 .playlist-portable-file input {
   width: 100%;
   min-height: 44px;
@@ -599,4 +600,11 @@
       width: min(100%, max(10rem, calc((100dvh - 11rem) * 0.72)));
     }
   }
+}
+
+.playlist-art-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
 }

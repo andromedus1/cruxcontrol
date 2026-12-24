@@ -10,7 +10,7 @@ created: 2026-12-24
 updated: 2026-12-24
 ---
 
-# Playlist slideshow and winter wall pictures
+# Playlist slideshow and seasonal wall pictures
 
 Andrew keeps an Images playlist for static artwork. Offer a separate importable
 collection of editable examples. Use ordinary playlist playback with an optional
@@ -20,13 +20,14 @@ Keep the existing foreground, lighting and capacity checks.
 ## Mockups
 
 [Winter Lights](../../../.mockups/screens/holiday-slideshow/index.html) previews
-the eight pictures, slideshow controls, a growing Snake with a stationary target
+the five collections, slideshow controls, a growing Snake with a stationary target
 and four motion studies for backgrounds using ten lights or fewer.
 
 ## Implementation
 
-The [example list](../../../examples/winter-lights.json) contains eight editable
-40° static pictures, 49–96 holds each. The import creates new IDs. The slideshow
+[Five collections](../../../README.md#wall-art-and-slideshows) provide 40 editable
+40° static pictures, 26–102 holds each. The built-in selector previews them
+offline with the existing portable import workflow. The import creates new IDs. The slideshow
 uses the existing play-through selection, so animation and static lighting keep
 their own limits. Cadence resets when leaving play-through. The timer pauses
 on visibility loss or unavailable entries. Connected hardware acceptance is pending.
@@ -43,4 +44,13 @@ colors before selecting any for production.
 An isolated Chromium run using the release 33 web source at f5d2811 imported
 all eight entries in order and opened the final picture for editing. The new
 browser test also exercised automatic advance, pause and edit. The full
-17-test browser workflow suite passed. Verify on-device BLE separately.
+18-test browser workflow suite passed. Verify on-device BLE separately.
+
+## Tablet delivery
+
+Andrew will update from a GitHub-synchronized laptop with the tablet connected.
+At that session, compare pre/post tablet exports first, then add Winter Lights
+once. No auto-import. Keep the other collections optional. See the
+[update checklist](../../../docs/TABLET.md#update-the-existing-tablet-from-the-laptop).
+All 40 scenes pass the Fullride import plan and single API-2 packet check.
+Offline Chromium verified five write-free previews and a single confirmed import.
