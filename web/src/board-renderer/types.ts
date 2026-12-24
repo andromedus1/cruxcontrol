@@ -29,7 +29,7 @@ export type SpatialRecipe =
   | { readonly kind: 'ocean-tide'; readonly direction: 'in' | 'out'; readonly foam: number }
   | { readonly kind: 'tie-dye-spiral'; readonly direction: 'clockwise' | 'counterclockwise'; readonly arms: 2 | 3 | 4 }
   | { readonly kind: 'matrix-rain'; readonly direction: 'down' | 'up'; readonly columns: number }
-  | { readonly kind: 'snake'; readonly direction: 'forward' | 'reverse'; readonly bodyLength: number }
+  | { readonly kind: 'snake'; readonly direction: 'forward' | 'reverse'; readonly bodyLength: number; readonly grow?: boolean }
   | { readonly kind: 'beach-ball'; readonly velocityX: number; readonly velocityY: number; readonly size: number }
   | { readonly kind: 'pac-man'; readonly direction: 'forward' | 'reverse'; readonly mouthBeat: number }
   | { readonly kind: 'pong'; readonly direction: 'forward' | 'reverse'; readonly paddleSize: number }

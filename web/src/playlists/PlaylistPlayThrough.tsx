@@ -124,6 +124,39 @@ export function PlaylistPlayThrough({
 
   const issue = current?.availability === 'available' ? compatibilityIssue(current) : null;
   const available = Boolean(current?.climb && current.availability === 'available' && !issue);
+  const navigationRef = useRef<HTMLElement>(null);
+  const [running, setRunning] = useState(false);
+  const [seconds, setSeconds] = useState('10');
+  const delay = Number(seconds);
+  const validDelay = Number.isInteger(delay) && delay >= 3 && delay <= 3600;
+  const nextIndex = entries.length > 1 ? (currentIndex + 1) % entries.length : -1;
+  const nextKey = entries[nextIndex]?.key;
+
+  useLayoutEffect(() => {
+    if (running) navigationRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [running]);
+
+  // Advance by identity through the normal detail/lighting path. A fresh timer
+  // after manual navigation prevents an immediate second move after a swipe.
+  useEffect(() => {
+    if (!running) return;
+    if (!available || playlistChanged || !nextKey || document.hidden) {
+      setRunning(false);
+      return;
+    }
+    const pauseWhenHidden = () => {
+      if (document.hidden) setRunning(false);
+    };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    const timer = validDelay ? window.setTimeout(() => {
+      if (!document.hidden) setPosition({ playlistId: playlist.id, key: nextKey, index: nextIndex });
+    }, delay * 1000) : undefined;
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', pauseWhenHidden);
+    };
+  }, [running, available, playlistChanged, playlist.id, current?.key, nextIndex, nextKey, validDelay, delay]);
+
   const headingId = `playlist-play-through-${playlist.id}`;
 
   return (
@@ -144,7 +177,7 @@ export function PlaylistPlayThrough({
           tabIndex={-1}
           onKeyDown={input.onKeyDown}
         >
-          <nav className="playlist-play-through__navigation" aria-label="Playlist navigation">
+          <nav ref={navigationRef} className="playlist-play-through__navigation" aria-label="Playlist navigation">
             <p ref={statusRef} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" data-climb-nav="">
               <span>{currentIndex + 1} of {entries.length}</span> — {entryLabel(current)}
               {input.announcement && <span className="playlist-play-through__end"> · {input.announcement}</span>}
@@ -169,9 +202,25 @@ export function PlaylistPlayThrough({
             >
               Next
             </button>
+            {entries.length > 1 && (
+              <div className="playlist-slideshow" data-no-swipe="">
+                <button type="button" className="button button--secondary"
+                  disabled={!running && (!available || !validDelay)}
+                  onClick={() => setRunning(!running)}>
+                  {running ? 'Pause slideshow' : 'Start slideshow'}
+                </button>
+                <label>
+                  <input type="number" inputMode="numeric" min="3" max="3600" step="1"
+                    aria-label="Seconds per slide" aria-invalid={!validDelay}
+                    value={seconds} onChange={(event) => setSeconds(event.target.value)} />
+                  sec
+                </label>
+                {!validDelay && <span role="alert">Enter 3–3600 whole seconds.</span>}
+              </div>
+            )}
           </nav>
           {available && current.climb ? (
-            <div className="playlist-play-through__climb" key={current.key}>
+            <div className="playlist-play-through__climb" data-slideshow={running || undefined} key={current.key}>
               <ClimbDetail
                 definition={definition}
                 climb={current.climb}

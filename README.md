@@ -114,6 +114,19 @@ for these paths. The installer checks compressed and raw sizes and the SHA-256 o
 downloaded gzip bytes;
 do not bypass those checks to accommodate an incorrectly configured host.
 
+## Winter Lights
+
+[Preview the eight pictures](examples/winter-lights.png) or download the raw
+[playlist JSON](examples/winter-lights.json). On release 33 or later open **Lists →
+Import list → Playlist file**, review eight local copies, then **Import as new list**.
+Import once. Each import creates fresh editable climbs and a separate list.
+These 40° entries are decorative images for display only.
+
+In a build with slideshow support, choose **Play list**, set seconds per slide
+and press **Start slideshow**. The default is ten seconds. Use **Keep screen
+awake** for continuous display. Hiding the app pauses advance. A static image
+can exceed the 20-light animation limit because each slide is a separate still.
+
 ## Development
 
 CruxControl is a client-only React 19 + Vite 6 TypeScript PWA. The repository also

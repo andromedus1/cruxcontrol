@@ -531,3 +531,72 @@
     width: 100%;
   }
 }
+
+.playlist-slideshow {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.playlist-slideshow .button {
+  flex: 1 1 10rem;
+  width: auto;
+}
+.playlist-slideshow label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.playlist-slideshow input {
+  width: 5.5rem;
+  min-height: 44px;
+  font-size: 1rem;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-2);
+}
+
+.playlist-play-through__body {
+  container-type: inline-size;
+}
+@container (min-width: 34rem) {
+  .playlist-play-through__navigation:has(.playlist-slideshow) {
+    grid-template-columns: 1fr 1fr minmax(18rem, 2fr);
+  }
+  .playlist-slideshow {
+    grid-column: auto;
+  }
+}
+
+/* Keep the whole picture visible during the timed presentation. The normal
+   controls, including lighting status and retry, remain in the same view. */
+.playlist-play-through__climb[data-slideshow] .climb-detail {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+.playlist-play-through__climb[data-slideshow] .climb-detail__board {
+  grid-row: 1;
+  width: min(100%, max(10rem, calc((100dvh - 20rem) * 0.72)));
+  margin: 0 auto;
+}
+.playlist-play-through__climb[data-slideshow] .climb-detail__actions {
+  position: static;
+  margin: 0;
+  padding: var(--space-2) 0;
+}
+@media (orientation: landscape) {
+  @container (min-width: 30rem) {
+    .playlist-play-through__climb[data-slideshow] .climb-detail {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      grid-template-rows: repeat(5, auto) 1fr;
+    }
+    .playlist-play-through__climb[data-slideshow] .climb-detail__board {
+      grid-row: 1 / -1;
+      width: min(100%, max(10rem, calc((100dvh - 11rem) * 0.72)));
+    }
+  }
+}

@@ -63,7 +63,7 @@ exact LED matching and the current protection status still need separate checks.
   Check View → Edit → Back → Back, direct Edit and play-through separately. Compare
   Android Back and visible controls in lists, local collections and filtered catalog
   pages, including after swipes. Preserve pending-save safeguards.
-- [Snake](../../backlog/idea-snake-closed-loop.md).
+- [Snake](../features/idea-snake-closed-loop.md).
   The v2 path builder appends parent positions on the return walk. That retracing
   can put the head back over the body. Pac-Man shares the path builder.
 - [Playlist and backup controls](../../backlog/idea-tablet-playlist-controls.md).
@@ -76,6 +76,12 @@ exact LED matching and the current protection status still need separate checks.
   The native BLE transport forces a disconnect. Resume sets the foreground flag
   without reconnecting. Test app switching and screen lock separately on the A11.
   Keep foreground-only animation and explicit user disconnect behavior intact.
+
+### Holiday display
+
+Andrew uses an Images playlist as wall art. See [slideshow and winter
+pictures](../features/holiday-slideshow.md) and [Snake](../features/idea-snake-closed-loop.md).
+Keep new background studies within ten lights so ordinary climbs still fit.
 
 ## Mockups
 

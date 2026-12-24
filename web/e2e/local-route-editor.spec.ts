@@ -337,3 +337,32 @@ test('exports and imports a two-climb list as fresh persistent local copies', as
     (await readStoredPlaylists(page)).filter(({ name }) => name === 'Portable projects'),
   ).toHaveLength(2);
 });
+
+test('imports Winter Lights as eight editable pictures and advances the slideshow', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1100 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Lists.*0 lists/ }).click();
+  await page.getByRole('button', { name: 'Import list' }).click();
+  await page.getByLabel('Playlist file').setInputFiles('../examples/winter-lights.json');
+  await expect(page.getByText('New local climb copies').locator('..')).toContainText('8');
+  await expect(await readStoredClimbs(page)).toHaveLength(0);
+  await page.getByRole('button', { name: 'Import as new list' }).click();
+  await page.getByRole('button', { name: /Winter Lights.*8 climbs/ }).click();
+  const climbs = await readStoredClimbs(page);
+  expect(climbs).toHaveLength(8);
+  for (const climb of climbs) {
+    expect(climb.effectGroups).toEqual([]);
+    const lights = climb.assignments as {placementId: string}[];
+    expect(lights.length).toBeGreaterThan(0);
+    expect(lights.length).toBeLessThanOrEqual(127);
+    expect(new Set(lights.map(light => light.placementId)).size).toBe(lights.length);
+  }
+  await page.getByRole('button', { name: 'Play list' }).click();
+  await expect(page.getByRole('heading', { name: 'North Star' })).toBeVisible();
+  await page.getByLabel('Seconds per slide').fill('3');
+  await page.getByRole('button', { name: 'Start slideshow' }).click();
+  await expect(page.getByRole('heading', { name: 'Snow Day' })).toBeVisible({ timeout: 7000 });
+  await page.getByRole('button', { name: 'Pause slideshow' }).click();
+  await page.getByRole('button', { name: /Edit/ }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Snow Day');
+});

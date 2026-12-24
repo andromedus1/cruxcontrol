@@ -69,6 +69,13 @@ export function LightEffectsPanel({ state, assignments, selectedId, onSelectedId
         <label>Target<select aria-label="Effect target" value={selected.target.scope} onChange={(event) => update({ target: Object.freeze({ ...selected.target, scope: event.target.value }) })}><option value="unused">Unused holds</option><option value="background-board">Whole background</option><option value="selected">Selected holds</option></select></label>
         <label>Light reserve<input aria-label="Effect footprint" type="number" min="1" max="20" value={selected.footprint} onChange={(event) => update({ footprint: Math.max(1,Math.min(20,Number(event.target.value))) })}/><output>{selected.footprint}</output></label>
         {'direction' in selected.recipe && <label>Direction<select aria-label="Effect direction" value={selected.recipe.direction} onChange={(event) => update({recipe:Object.freeze({...selected.recipe,direction:event.target.value})})}>{selected.recipe.kind==='ocean-tide' ? <><option value="in">In</option><option value="out">Out</option></> : selected.recipe.kind==='tie-dye-spiral' ? <><option value="clockwise">Clockwise</option><option value="counterclockwise">Counterclockwise</option></> : selected.recipe.kind==='matrix-rain' ? <><option value="down">Down</option><option value="up">Up</option></> : selected.recipe.kind==='bird-flock' ? <><option value="left">Left</option><option value="right">Right</option></> : <><option value="forward">Forward</option><option value="reverse">Reverse</option></>}</select></label>}
+        {selected.recipeVersion === 2 && selected.recipe.kind === 'snake' && (
+          <label>
+            <input type="checkbox" checked={selected.recipe.grow === true}
+              onChange={(event) => update({ recipe: Object.freeze({ ...selected.recipe, grow: event.target.checked }) })} />
+            Eat and grow · food counts toward the light reserve
+          </label>
+        )}
         {shapeField(selected.recipe.kind) && <label>{shapeLabel(selected.recipe.kind)}<input aria-label={selected.recipe.kind === 'bumblebee' ? 'Hover fraction' : 'Effect shape'} type="number" {...shapeLimits(selected.recipe.kind)} value={shapeValue(selected.recipe)} onChange={(event) => {
           const value = Number(event.currentTarget.value);
           if (!Number.isFinite(value)) return;

@@ -2,7 +2,7 @@
 description: CruxControl capabilities, domain model, constraints, and non-functional requirements
 type: planning
 kind: planning
-updated: 2026-12-22
+updated: 2026-12-24
 nav_priority: high
 summary: >
   One Android tablet controls the home Fullride. Local sessions build on the
@@ -193,6 +193,12 @@ operates over, and the constraints it must satisfy. The _why_ lives in
   the old period and the new preset default. Presets default to unused holds, can target
   the board background or a painted selection, persist complete recipe snapshots, and
   always keep semantic climb roles exact and static.
+- Snake v2 follows a simple closed circuit on eligible holds. A selection with no
+  usable circuit displays at most one light. New Snake groups enable Eat and grow.
+  An orange target stays fixed until the head reaches it. Each meal adds one
+  segment, up to the body length and reserve, then the tail shortens near the join.
+  The default costs at most seven lights including food. Saved v2 recipes without
+  the growth flag keep a fixed length. Legacy v1 remains on the original renderer.
 - Matrix Rain v2 uses aligned vertical trails with bright heads, fading tails, and
   staggered falls separated by dark gaps. Its ten-light default supports up to three
   simultaneous trails, sharing the reserve as 4/3/3. The Columns setting defines the
@@ -305,6 +311,11 @@ operates over, and the constraints it must satisfy. The _why_ lives in
   Swipes and ArrowLeft/ArrowRight step through the same order and ends as Previous and
   Next, including unavailable entries.
   Without a board connection the playlist is still fully usable for browsing/sharing.
+- Slideshow advances through two or more entries in playlist order, looping to
+  the first after the last. Cadence is an in-session setting of 3–3600 seconds,
+  default 10. Manual moves restart the countdown. Pause retains the position.
+  Visibility loss, exit, or reaching an unavailable entry stops automatic advance.
+  The timer moves selection only. Normal lighting and capacity checks still apply.
 - Edit available local climbs from list management or play-through. Back returns to
   the same list and, for play-through, the same entry. This navigation context is
   ephemeral; edits use the climb's existing identity and preserve list memberships.

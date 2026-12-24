@@ -48,7 +48,7 @@ function validRecipe(raw: Record<string, unknown>): boolean {
     case 'ocean-tide': return (raw.direction === 'in' || raw.direction === 'out') && typeof raw.foam === 'number' && raw.foam >= 0 && raw.foam <= 1;
     case 'tie-dye-spiral': return (raw.direction === 'clockwise' || raw.direction === 'counterclockwise') && (raw.arms === 2 || raw.arms === 3 || raw.arms === 4);
     case 'matrix-rain': return (raw.direction === 'down' || raw.direction === 'up') && Number.isInteger(raw.columns) && (raw.columns as number) >= 1 && (raw.columns as number) <= 20;
-    case 'snake': return (raw.direction === 'forward' || raw.direction === 'reverse') && Number.isInteger(raw.bodyLength) && (raw.bodyLength as number) >= 1 && (raw.bodyLength as number) <= 20;
+    case 'snake': return (raw.grow === undefined || typeof raw.grow === 'boolean') && (raw.direction === 'forward' || raw.direction === 'reverse') && Number.isInteger(raw.bodyLength) && (raw.bodyLength as number) >= 1 && (raw.bodyLength as number) <= 20;
     case 'beach-ball': return typeof raw.velocityX === 'number' && Number.isFinite(raw.velocityX) && typeof raw.velocityY === 'number' && Number.isFinite(raw.velocityY) && Number.isInteger(raw.size) && (raw.size as number) >= 1 && (raw.size as number) <= 20;
     case 'pac-man': return (raw.direction === 'forward' || raw.direction === 'reverse') && typeof raw.mouthBeat === 'number' && Number.isFinite(raw.mouthBeat) && raw.mouthBeat > 0;
     case 'pong': return (raw.direction === 'forward' || raw.direction === 'reverse') && Number.isInteger(raw.paddleSize) && (raw.paddleSize as number) >= 1 && (raw.paddleSize as number) <= 20;

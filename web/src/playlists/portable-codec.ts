@@ -44,7 +44,7 @@ function validSpatialRecipe(raw: Record<string, unknown>): boolean {
     case 'ocean-tide': return ['in','out'].includes(raw.direction as string) && typeof raw.foam==='number' && raw.foam>=0 && raw.foam<=1;
     case 'tie-dye-spiral': return ['clockwise','counterclockwise'].includes(raw.direction as string) && [2,3,4].includes(raw.arms as number);
     case 'matrix-rain': return ['down','up'].includes(raw.direction as string) && Number.isInteger(raw.columns) && (raw.columns as number)>=1 && (raw.columns as number)<=20;
-    case 'snake': return ['forward','reverse'].includes(raw.direction as string) && Number.isInteger(raw.bodyLength) && (raw.bodyLength as number)>=1 && (raw.bodyLength as number)<=20;
+    case 'snake': return (raw.grow === undefined || typeof raw.grow === 'boolean') && ['forward','reverse'].includes(raw.direction as string) && Number.isInteger(raw.bodyLength) && (raw.bodyLength as number)>=1 && (raw.bodyLength as number)<=20;
     case 'beach-ball': return typeof raw.velocityX==='number' && Number.isFinite(raw.velocityX) && typeof raw.velocityY==='number' && Number.isFinite(raw.velocityY) && Number.isInteger(raw.size) && (raw.size as number)>=1 && (raw.size as number)<=20;
     case 'pac-man': return ['forward','reverse'].includes(raw.direction as string) && typeof raw.mouthBeat==='number' && Number.isFinite(raw.mouthBeat) && raw.mouthBeat>0;
     case 'pong': return ['forward','reverse'].includes(raw.direction as string) && Number.isInteger(raw.paddleSize) && (raw.paddleSize as number)>=1 && (raw.paddleSize as number)<=20;
