@@ -17,9 +17,10 @@ export interface PlaylistPlayThroughProps {
   readonly definition: BoardDefinition;
   readonly controller?: BoardLightController | null;
   readonly compatibilityIssue: (entry: ResolvedPlaylistEntry) => string | null;
-  readonly onExit: () => void;
+  readonly onExit: (entryKey?: string) => void;
+  readonly initialSeconds?: string;
   readonly initialEntryKey?: string;
-  readonly onEditLocalClimb?: (id: LocalDraftId, entryKey: string) => void;
+  readonly onEditLocalClimb?: (id: LocalDraftId, entryKey: string, seconds: string) => void;
 }
 
 interface PlayThroughPosition {
@@ -55,9 +56,15 @@ export function PlaylistPlayThrough({
   compatibilityIssue,
   onExit,
   initialEntryKey,
+  initialSeconds,
   onEditLocalClimb,
 }: PlaylistPlayThroughProps) {
-  useBackAction(onExit, true, 20);
+  const headerRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if ((headerRef.current?.getBoundingClientRect().top ?? 0) < 0) {
+      headerRef.current?.scrollIntoView?.({ block: 'start' });
+    }
+  }, []);
   const previousRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
@@ -79,6 +86,9 @@ export function PlaylistPlayThrough({
           ? keyedIndex
           : Math.min(position.index, entries.length - 1);
   const current = currentIndex >= 0 ? (entries[currentIndex] ?? null) : null;
+
+  const exit = () => onExit(current?.key);
+  useBackAction(exit, true, 20);
 
   useEffect(() => {
     const key = current?.key ?? null;
@@ -126,7 +136,7 @@ export function PlaylistPlayThrough({
   const available = Boolean(current?.climb && current.availability === 'available' && !issue);
   const navigationRef = useRef<HTMLElement>(null);
   const [running, setRunning] = useState(false);
-  const [seconds, setSeconds] = useState('10');
+  const [seconds, setSeconds] = useState(initialSeconds ?? '10');
   const delay = Number(seconds);
   const validDelay = Number.isInteger(delay) && delay >= 3 && delay <= 3600;
   const nextIndex = entries.length > 1 ? (currentIndex + 1) % entries.length : -1;
@@ -161,12 +171,12 @@ export function PlaylistPlayThrough({
 
   return (
     <section className="playlist-play-through" aria-labelledby={headingId}>
-      <header className="playlist-play-through__header">
+      <header ref={headerRef} className="playlist-play-through__header">
         <div>
           <p className="eyebrow">Playing list</p>
           <h1 id={headingId}>{playlist.name}</h1>
         </div>
-        <button className="button button--secondary" type="button" onClick={onExit}>
+        <button className="button button--secondary" type="button" onClick={exit}>
           Exit play-through
         </button>
       </header>
@@ -229,7 +239,7 @@ export function PlaylistPlayThrough({
                 headingLevel={2}
                 onEdit={current.reference.kind === 'local' && onEditLocalClimb
                   ? () => {
-                      if (current.reference.kind === 'local') onEditLocalClimb(current.reference.id, current.key);
+                      if (current.reference.kind === 'local') onEditLocalClimb(current.reference.id, current.key, seconds);
                     }
                   : undefined}
               />

@@ -208,13 +208,15 @@ test('preserves a climb across legacy auto-update, safe waiting, and explicit sa
     await pageB.getByLabel('New list', { exact: true }).fill('Update projects');
     await pageB.getByRole('button', { name: 'Create list', exact: true }).click();
     await expect(pageB.getByRole('button', { name: /Update projects.*0 climbs/ })).toBeVisible();
+    await pageB.getByRole('button', { name: 'List options' }).click();
+    await pageB.getByRole('button', { name: 'Edit list' }).click();
     await pageB.getByLabel('List name', { exact: true }).fill('Update projects edited');
     await expect(
       pageB.getByRole('button', { name: 'Update and reload', exact: true }),
     ).toBeDisabled();
     await expect(control).toContainText('Save your list changes before updating.');
     await pageB.getByRole('button', { name: 'Save changes', exact: true }).click();
-    await expect(pageB.locator('.playlist-metadata [role="status"]')).toHaveText('Saved');
+    await expect(pageB.locator('.playlist-toolbar [role="status"]')).toHaveText('Saved');
 
     // Opening the backup surface is itself a safety block for its full lifetime.
     await pageB.getByRole('button', { name: 'Back up & restore', exact: true }).click();

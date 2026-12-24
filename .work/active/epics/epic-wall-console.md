@@ -56,26 +56,14 @@ available, and he lit climbs from the tablet. Location enabled board discovery.
 This establishes everyday use on the Fullride. Offline use, both orientations,
 exact LED matching and the current protection status still need separate checks.
 
-- [Back navigation](../../backlog/idea-tablet-back-navigation.md).
-  In `CruxControlWorkspace.tsx`, playlist Edit preserves a list ID and play-through
-  Edit also preserves the entry key. Playlist View switches to Drafts or Finished
-  without preserving the source. Closing local detail clears the selection there.
-  Check View → Edit → Back → Back, direct Edit and play-through separately. Compare
-  Android Back and visible controls in lists, local collections and filtered catalog
-  pages, including after swipes. Preserve pending-save safeguards.
-- [Snake](../features/idea-snake-closed-loop.md).
-  The v2 path builder appends parent positions on the return walk. That retracing
-  can put the head back over the body. Pac-Man shares the path builder.
-- [Playlist and backup controls](../../backlog/idea-tablet-playlist-controls.md).
-  PlaylistLibrary renders metadata before Play list. BackupStatusLine renders
-  Manage continuously. “Review backup history” specifically indicates discovery,
-  so distinguish a pending decision from routine access to history. Check Manage
-  for “Online copy checked” before assuming current protection.
-- [Connection continuity](../../backlog/idea-tablet-ble-continuity.md).
-  In `prototypes/ios/src/runtime.ts`, pause calls `setForeground(false)`.
-  The native BLE transport forces a disconnect. Resume sets the foreground flag
-  without reconnecting. Test app switching and screen lock separately on the A11.
-  Keep foreground-only animation and explicit user disconnect behavior intact.
+- [Back navigation](../features/idea-tablet-back-navigation.md) keeps View and
+  Edit in the selected list. Verify hardware Back and visible controls on device.
+- [Snake](../features/idea-snake-closed-loop.md) uses a simple cycle in v2.
+  Older recipes retain their growth settings.
+- [Playlist and backup controls](../features/idea-tablet-playlist-controls.md)
+  prioritize playback. “Review backup history” indicates a pending decision.
+- [Connection continuity](../features/idea-tablet-ble-continuity.md) retains
+  the Android link. Test app switching and screen lock separately on the A11.
 
 ### Holiday display
 

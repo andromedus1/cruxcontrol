@@ -152,6 +152,7 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
   const backupButtonRef = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState('');
   const [retryAction, setRetryAction] = useState<RetryAction | null>(null);
+  const [leavingDirtyList, setLeavingDirtyList] = useState(false);
   const [playlistSafety, setPlaylistSafety] = useState<PlaylistSafetyState>(CLEAR_PLAYLIST_SAFETY);
   const [controllerState, setControllerState] = useState<BoardLightState | null>(() => runtime.controller?.getState() ?? null);
   const operationCount = useRef(0);
@@ -229,10 +230,13 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
     return () => { cancelled = true; };
   }, [needsProviderRows, providerReferences, providerRetry, catalogSnapshot.queries, runtime.catalog, runtime.installation.config.angle]);
   const updateBlocksWorkspace = updateSnapshot?.status === 'applying' || updateSnapshot?.status === 'reload-required';
+  useEffect(() => {
+    if (!playlistSafety.dirty) setLeavingDirtyList(false);
+  }, [playlistSafety.dirty]);
   useBackAction(() => {
     if (updateBlocksWorkspace || pendingOperations > 0 || playlistSafety.pendingOperations > 0) return true;
     if (playlistSafety.dirty) {
-      setError('Save your list changes before leaving.');
+      setLeavingDirtyList(true);
       return true;
     }
     return false;
@@ -565,47 +569,57 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
         inert={updateBlocksWorkspace || undefined}
         aria-busy={updateBlocksWorkspace || undefined}
       >
-      <nav className="collection-switch" aria-label="Workspace destinations">
-        {destinations.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={collection === value}
-            onClick={() => {
-              setCollection(value);
-              setPlaylistEditReturn(null);
-              setSelectedKey(null);
-              setMembership(null);
-            }}
-          >
-            <span>{value === 'lists' ? 'Lists' : value === 'kilter' ? 'Kilter' : collectionCopy[value].label}</span>
-            {value !== 'kilter' && <span
-              className="collection-switch__count"
-              aria-label={`${counts[value]} ${
-                value === 'lists'
-                  ? counts[value] === 1
-                    ? 'list'
-                    : 'lists'
-                  : counts[value] === 1
-                    ? 'climb'
-                    : 'climbs'
-              }`}
-            >{counts[value]}</span>}
-          </button>
-        ))}
-      </nav>
-      {runtime.backup && (
-        <div className="workspace-library-actions">
-          {runtime.automaticBackup
-            ? <BackupStatusLine
-                automaticBackup={runtime.automaticBackup}
-                onManage={() => setManagingAutomaticBackup(true)}
-                manageButtonRef={backupButtonRef}
-              />
-            : <button ref={backupButtonRef} className="button button--secondary" type="button" onClick={() => setBackingUp(true)}>
-                Back up &amp; restore
-              </button>}
-        </div>
+      <div className="workspace-destinations">
+        <nav className="collection-switch" aria-label="Workspace destinations">
+          {destinations.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={collection === value}
+              onClick={() => {
+                if (playlistSafety.dirty && value !== collection) {
+                  setLeavingDirtyList(true);
+                  return;
+                }
+                setCollection(value);
+                setPlaylistEditReturn(null);
+                setSelectedKey(null);
+                setMembership(null);
+              }}
+            >
+              <span>{value === 'lists' ? 'Lists' : value === 'kilter' ? 'Kilter' : collectionCopy[value].label}</span>
+              {value !== 'kilter' && <span
+                className="collection-switch__count"
+                aria-label={`${counts[value]} ${
+                  value === 'lists'
+                    ? counts[value] === 1
+                      ? 'list'
+                      : 'lists'
+                    : counts[value] === 1
+                      ? 'climb'
+                      : 'climbs'
+                }`}
+              >{counts[value]}</span>}
+            </button>
+          ))}
+        </nav>
+        {runtime.backup && (
+          <div className="workspace-library-actions">
+            {runtime.automaticBackup
+              ? <BackupStatusLine
+                  automaticBackup={runtime.automaticBackup}
+                  onManage={() => setManagingAutomaticBackup(true)}
+                  manageButtonRef={backupButtonRef}
+                />
+              : <button ref={backupButtonRef} className="button button--secondary" type="button"
+                  aria-label="Back up & restore" title="Back up & restore" onClick={() => setBackingUp(true)}>
+                  ⋮
+                </button>}
+          </div>
+        )}
+      </div>
+      {playlistSafety.dirty && leavingDirtyList && (
+        <p className="workspace-error" role="alert">Save your list changes before leaving.</p>
       )}
       {error && (
         <div className="workspace-error" role="alert">
@@ -729,12 +743,6 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
             if (!draft || draft.trashedAt !== undefined || draftCompatibilityIssue(draft, runtime)) return;
             setPlaylistEditReturn(returnTo);
             setEditing(id);
-          }}
-          onOpenLocalClimb={(id) => {
-            const draft = drafts.find((candidate) => candidate.id === id);
-            if (!draft || draft.trashedAt !== undefined) return;
-            setCollection(draft.status === 'draft' ? 'drafts' : 'finished');
-            setSelectedKey(toClimbViewRecord(draft).key);
           }}
           initialImportFragment={
             globalThis.location?.hash.startsWith('#playlist=') ? globalThis.location.hash : null

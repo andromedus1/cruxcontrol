@@ -234,6 +234,8 @@ test('installs only with consent, browses offline, and preserves the authored li
     await expect.poll(() => details.evaluate((dialog) => dialog.matches(':modal'))).toBe(true);
     await page.getByRole('button', { name: 'Close climb details' }).click();
     await expect(details).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Filters (4)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Synthetic route v1/ })).toBeFocused();
     await page.getByRole('button', { name: 'Manage' }).click();
     const manage = page.getByRole('dialog', { name: 'Legacy Kilter catalog' });
     await expect(manage).toBeVisible();

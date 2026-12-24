@@ -62,7 +62,7 @@ The generated project is `prototypes/ios/android`; the debug APK is under
 prototype, bundled assets and no remote server or service worker. The pinned BLE
 plugin supplies the merged Android Bluetooth/scan/connect and legacy location
 permissions. Plugin initialization and permission requests remain behind explicit
-Connect. App pause/resume uses the existing foreground/disconnect contract.
+Connect. Android keeps an established link when the app pauses.
 Owner-phone preservation/import/backup checks and owner-observed Fullride acceptance
 pass. See the Android acceptance scope below; compile-only builds do not inherit
 acceptance of the configured private dogfood package.
@@ -676,9 +676,12 @@ unavailable transport; it does not fall back to Web Bluetooth.
 
 Bluetooth initialization and device selection begin only after explicit **Connect**.
 The selected device is remembered in memory for the current runtime only; a new
-session must choose again. Native `pause` (backgrounding) invalidates pending work
-and disconnects. `resume` permits an explicit reconnect; it does not reconnect or
-restart effects automatically. `Info.plist` supplies the Bluetooth usage description
+session must choose again. Android pause lets an active batch finish, expires
+queued batches and blocks new scenes until resume. A peripheral disconnect
+reported during pause or within three seconds after resume permits one
+foreground attempt for that same device.
+Manual disconnect, disposal and interrupted pairing never opt into this retry.
+iOS pause disconnects and requires explicit reconnection. `Info.plist` supplies the Bluetooth usage description
 without adding a background Bluetooth mode.
 
 The adapter copies caller buffers and serializes write batches in FIFO order.

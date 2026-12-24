@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useBackAction } from '../app/use-back-action.ts';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BoardLightController } from '../board-control/light-controller.ts';
 import type { LocalDraftRepository } from '../drafts/repository.ts';
 import type { LocalClimbDraft, LocalDraftId } from '../drafts/types.ts';
@@ -27,6 +28,8 @@ interface RetryState {
 export interface PlaylistEditReturn {
   readonly playlistId: PlaylistId;
   readonly entryKey?: string;
+  readonly rowKey?: string;
+  readonly seconds?: string;
 }
 
 export interface PlaylistLibraryProps {
@@ -43,7 +46,6 @@ export interface PlaylistLibraryProps {
   readonly compatibilityIssue: (draft: LocalClimbDraft) => string | null;
   readonly onChanged: (playlist: LocalPlaylist | null) => void;
   readonly onRefresh: () => Promise<void>;
-  readonly onOpenLocalClimb: (id: LocalDraftId) => void;
   readonly onEditLocalClimb?: (id: LocalDraftId, returnTo: PlaylistEditReturn) => void;
   readonly initialView?: PlaylistEditReturn | null;
   readonly initialImportFragment?: string | null;
@@ -88,7 +90,6 @@ export function PlaylistLibrary({
   compatibilityIssue,
   onChanged,
   onRefresh,
-  onOpenLocalClimb,
   onEditLocalClimb,
   initialView,
   initialImportFragment = null,
@@ -107,14 +108,62 @@ export function PlaylistLibrary({
   const [notes, setNotes] = useState('');
   const [playingId, setPlayingId] = useState<PlaylistId | null>(initialView?.entryKey ? initialView.playlistId : null);
   const [resumeEntryKey, setResumeEntryKey] = useState(initialView?.entryKey);
+  const [returnRow, setReturnRow] = useState(initialView?.rowKey);
+  const rowButton = useRef<HTMLButtonElement>(null);
+  const [options, setOptions] = useState<string | null>(null);
+  const [editingList, setEditingList] = useState(false);
+  const optionsTrigger = useRef<HTMLButtonElement | null>(null);
+  function closeOptions() {
+    setOptions(null);
+    optionsTrigger.current?.focus();
+  }
+  useBackAction(closeOptions, options !== null);
+  useEffect(() => {
+    if (!options) return;
+    function dismiss(event: PointerEvent) {
+      if (!(event.target instanceof Element && event.target.closest('[data-options]'))) setOptions(null);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') closeOptions();
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [options]);
+  function more(key: string, label: string) {
+    return (
+      <button type="button" className="playlist-more" data-options="" aria-label={label}
+        aria-expanded={options === key} onClick={(event) => {
+          optionsTrigger.current = event.currentTarget;
+          setOptions(options === key ? null : key);
+        }}>⋮</button>
+    );
+  }
+  useLayoutEffect(() => {
+    setOptions(null);
+    setEditingList(false);
+  }, [selectedId]);
   const [sharing, setSharing] = useState(false);
   const [importing, setImporting] = useState(() => Boolean(initialImportFragment));
   const [pendingImportFragment, setPendingImportFragment] = useState(initialImportFragment);
   const [status, setStatus] = useState('');
   const [error, setError] = useState<RetryState | null>(null);
   const importButtonRef = useRef<HTMLButtonElement>(null);
-  const shareButtonRef = useRef<HTMLButtonElement>(null);
   playlistsRef.current = playlists;
+
+  const currentListButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const strip = currentListButton.current?.closest('ul');
+    const button = currentListButton.current;
+    if (!strip || !button || strip.scrollWidth <= strip.clientWidth) return;
+    const bounds = strip.getBoundingClientRect();
+    const item = button.getBoundingClientRect();
+    if (item.left < bounds.left) strip.scrollLeft += item.left - bounds.left;
+    else if (item.right > bounds.right) strip.scrollLeft += item.right - bounds.right;
+  }, [selectedId, playingId]);
 
   const selected = playlists.find(({ id }) => id === selectedId) ?? null;
   useEffect(() => {
@@ -122,7 +171,7 @@ export function PlaylistLibrary({
       setSelectedId(playlists[0]?.id ?? null);
     }
   }, [playlists, selectedId]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     setName(selected?.name ?? '');
     setNotes(selected?.notes ?? '');
   }, [selected?.id, selected?.name, selected?.notes]);
@@ -245,6 +294,12 @@ export function PlaylistLibrary({
     });
   }
 
+  const metadataDirty = Boolean(selected && (name !== selected.name || notes !== selected.notes));
+  const unsaved = Boolean(newName.trim() || metadataDirty);
+  useBackAction(() => {
+    if (metadataDirty) return false;
+    setEditingList(false);
+  }, editingList && !playingId, 30);
   const resolved = selected ? resolvePlaylistEntries(selected, localClimbs, providerClimbs) : [];
   const localById = new Map(localClimbs.map((climb) => [climb.id, climb]));
   const resolvedCompatibilityIssue = (entry: ResolvedPlaylistEntry) => {
@@ -254,14 +309,22 @@ export function PlaylistLibrary({
   };
   const playing = Boolean(selected && selected.id === playingId && resolved.length > 0);
 
+  useLayoutEffect(() => {
+    if (!playing && returnRow) {
+      rowButton.current?.focus({ preventScroll: true });
+      rowButton.current?.scrollIntoView?.({ block: 'nearest' });
+      setReturnRow(undefined);
+    }
+  }, [playing, returnRow]);
+
   useEffect(() => {
     onSafetyStateChange?.({
-      dirty: Boolean(newName.trim() || (selected && (name !== selected.name || notes !== selected.notes))),
+      dirty: unsaved,
       playing,
       modalOpen: sharing || importing,
       pendingOperations: 0,
     });
-  }, [importing, name, newName, notes, onSafetyStateChange, playing, selected, sharing]);
+  }, [importing, unsaved, onSafetyStateChange, playing, sharing]);
 
   useEffect(
     () => () => {
@@ -282,7 +345,7 @@ export function PlaylistLibrary({
       setImporting(false);
     }
     queueMicrotask(() => {
-      (kind === 'share' ? shareButtonRef : importButtonRef).current?.focus();
+      (kind === 'share' ? optionsTrigger : importButtonRef).current?.focus();
     });
   }
 
@@ -293,12 +356,10 @@ export function PlaylistLibrary({
     >
       <aside className="playlist-selector">
         <header>
-          <div>
-            <p className="eyebrow">Fullride 7×10</p>
-            <h1 id="playlist-library-heading">Lists</h1>
-          </div>
+          <h1 id="playlist-library-heading">Lists</h1>
           <button
             ref={importButtonRef}
+            disabled={metadataDirty}
             className="button button--secondary"
             type="button"
             onClick={() => setImporting(true)}
@@ -321,7 +382,7 @@ export function PlaylistLibrary({
               onChange={(event) => setNewName(event.currentTarget.value)}
               placeholder="Weekend projects"
             />
-            <button className="button button--primary" type="submit">
+            <button className="button button--primary" type="submit" disabled={metadataDirty}>
               Create list
             </button>
           </div>
@@ -338,6 +399,8 @@ export function PlaylistLibrary({
               <li key={playlist.id}>
                 <button
                   type="button"
+                  ref={selected?.id === playlist.id ? currentListButton : null}
+                  disabled={metadataDirty && playlist.id !== selected?.id}
                   aria-current={selected?.id === playlist.id ? 'true' : undefined}
                   onClick={() => {
                     setPlayingId(null);
@@ -371,66 +434,52 @@ export function PlaylistLibrary({
             definition={definition}
             controller={controller}
             compatibilityIssue={resolvedCompatibilityIssue}
-            onExit={() => { setPlayingId(null); setResumeEntryKey(undefined); }}
+            onExit={(key) => { setReturnRow(key); setPlayingId(null); setResumeEntryKey(undefined); }}
+            initialSeconds={resumeEntryKey && selected.id === initialView?.playlistId ? initialView.seconds : undefined}
             initialEntryKey={resumeEntryKey}
             onEditLocalClimb={onEditLocalClimb
-              ? (id, entryKey) => onEditLocalClimb(id, { playlistId: selected.id, entryKey })
+              ? (id, entryKey, seconds) => onEditLocalClimb(id, { playlistId: selected.id, entryKey, seconds })
               : undefined}
           />
         ) : selected ? (
           <>
-            <form
-              className="playlist-metadata"
-              onSubmit={(event) => {
+            <header className="playlist-toolbar">
+              <strong>{selected.name}</strong>
+              <span role="status" aria-label="List changes" aria-live="polite">{status}</span>
+              <button className="button button--primary" type="button"
+                disabled={!resolved.length || unsaved}
+                onClick={() => { setOptions(null); setResumeEntryKey(undefined); setPlayingId(selected.id); }}>
+                Play list
+              </button>
+              {more('list', 'List options')}
+            </header>
+            {options === 'list' && (
+              <div className="playlist-entry-actions" data-options="">
+                <button type="button" onClick={() => { closeOptions(); setEditingList(true); }}>Edit list</button>
+                <button type="button" disabled={unsaved} onClick={() => { closeOptions(); setSharing(true); }}>Share list</button>
+                <button className="button--destructive" type="button" disabled={unsaved}
+                  onClick={() => { closeOptions(); deleteList(selected.id, selected.name); }}>Delete list</button>
+              </div>
+            )}
+            {editingList && (
+              <form className="playlist-metadata" onSubmit={(event) => {
                 event.preventDefault();
                 void saveMetadata(selected.id, name, notes);
-              }}
-            >
-              <label htmlFor="playlist-name">List name</label>
-              <input
-                id="playlist-name"
-                value={name}
-                onChange={(event) => setName(event.currentTarget.value)}
-              />
-              <label htmlFor="playlist-notes">Notes</label>
-              <textarea
-                id="playlist-notes"
-                rows={3}
-                value={notes}
-                onChange={(event) => setNotes(event.currentTarget.value)}
-              />
-              <div className="playlist-metadata-actions">
-                <span role="status" aria-label="List changes" aria-live="polite">
-                  {status}
-                </span>
-                <button className="button button--secondary" type="submit">
-                  Save changes
-                </button>
-                <button
-                  ref={shareButtonRef}
-                  className="button button--secondary"
-                  type="button"
-                  onClick={() => setSharing(true)}
-                >
-                  Share list
-                </button>
-                <button
-                  className="button button--primary"
-                  type="button"
-                  disabled={resolved.length === 0}
-                  onClick={() => { setResumeEntryKey(undefined); setPlayingId(selected.id); }}
-                >
-                  Play list
-                </button>
-                <button
-                  className="button button--destructive"
-                  type="button"
-                  onClick={() => deleteList(selected.id, selected.name)}
-                >
-                  Delete list
-                </button>
-              </div>
-            </form>
+              }}>
+                <label htmlFor="playlist-name">List name</label>
+                <input id="playlist-name" value={name} onChange={(event) => setName(event.currentTarget.value)} />
+                <label htmlFor="playlist-notes">Notes</label>
+                <textarea id="playlist-notes" rows={3} value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
+                <div className="playlist-metadata-actions">
+                  <button className="button button--secondary" type="submit">Save changes</button>
+                  <button className="button button--secondary" type="button" onClick={() => {
+                    setName(selected.name);
+                    setNotes(selected.notes);
+                    setEditingList(false);
+                  }}>{metadataDirty ? 'Cancel' : 'Done'}</button>
+                </div>
+              </form>
+            )}
             <section className="playlist-entries" aria-labelledby="playlist-entries-heading">
               <header>
                 <h2 id="playlist-entries-heading">Climbs</h2>
@@ -491,45 +540,27 @@ export function PlaylistLibrary({
                           )}
                         </div>
                         <div className="playlist-entry-actions">
-                          {localId && (
-                            <button
-                              type="button"
-                              disabled={unavailable}
-                              onClick={() => onOpenLocalClimb(localId)}
-                            >
-                              View {label}
-                            </button>
-                          )}
-                          {localId && onEditLocalClimb && (
-                            <button
-                              type="button"
-                              disabled={unavailable}
-                              onClick={() => onEditLocalClimb(localId, { playlistId: selected.id })}
-                            >
-                              Edit {label}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            disabled={index === 0}
-                            onClick={() => void moveEntry(selected.id, entry.key, -1)}
-                          >
-                            Move up {label}
+                          <button ref={returnRow === entry.key ? rowButton : null} type="button" aria-label={`View ${label}`} disabled={unavailable || unsaved}
+                            onClick={() => { setOptions(null); setResumeEntryKey(entry.key); setPlayingId(selected.id); }}>
+                            View
                           </button>
-                          <button
-                            type="button"
-                            disabled={index === resolved.length - 1}
-                            onClick={() => void moveEntry(selected.id, entry.key, 1)}
-                          >
-                            Move down {label}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void removeEntry(selected.id, entry.key)}
-                          >
-                            Remove {label} from list
-                          </button>
+                          {more(entry.key, `Options for ${label}`)}
                         </div>
+                        {options === entry.key && (
+                          <div className="playlist-entry-actions playlist-row-options" data-options=""
+                            onClick={closeOptions}>
+                            {localId && onEditLocalClimb && (
+                              <button type="button" disabled={unavailable || unsaved} aria-label={`Edit ${label}`}
+                                onClick={() => onEditLocalClimb(localId, { playlistId: selected.id, rowKey: entry.key })}>Edit</button>
+                            )}
+                            <button type="button" disabled={index === 0} aria-label={`Move up ${label}`}
+                              onClick={() => void moveEntry(selected.id, entry.key, -1)}>Move up</button>
+                            <button type="button" disabled={index === resolved.length - 1} aria-label={`Move down ${label}`}
+                              onClick={() => void moveEntry(selected.id, entry.key, 1)}>Move down</button>
+                            <button type="button" aria-label={`Remove ${label} from list`}
+                              onClick={() => void removeEntry(selected.id, entry.key)}>Remove</button>
+                          </div>
+                        )}
                       </li>
                     );
                   })}

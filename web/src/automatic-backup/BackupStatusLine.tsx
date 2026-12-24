@@ -59,14 +59,16 @@ export function BackupStatusLine({
     automaticBackup.getSnapshot,
   );
   const copy = statusCopy(status);
+  const routine = !status.localSaveFailed && !status.error &&
+    ['protected', 'checking', 'pending', 'uploading'].includes(status.phase);
   return (
-    <section className="automatic-backup-status" aria-label="Private backup status">
+    <section className="automatic-backup-status" data-routine={routine} aria-label="Private backup status">
       <div className="automatic-backup-status__copy" role="status" aria-live="polite">
         <strong>{copy.title}</strong>
         <small>{copy.detail}</small>
       </div>
-      <button ref={manageButtonRef} className="button button--secondary" type="button" onClick={onManage}>
-        Manage
+      <button ref={manageButtonRef} aria-label="Manage" title="Manage backups" className="button button--secondary" type="button" onClick={onManage}>
+        ⋮
       </button>
     </section>
   );
