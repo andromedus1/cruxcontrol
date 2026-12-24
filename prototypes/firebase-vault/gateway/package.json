@@ -6,7 +6,7 @@
   "engines": { "node": "22" },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs --tests && node --test lib/*.test.mjs"
+    "test": "node build.mjs --tests && node --test lib/*.test.mjs ../codec-identity.test.mjs"
   },
   "dependencies": {
     "@google-cloud/storage": "8.4.0",

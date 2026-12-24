@@ -165,6 +165,42 @@ SignedProof18 compiled with the native service bridge. Its in-place update on an
 isolated emulator preserved the verified empty whole library, and the same UID's
 forced refresh passed. No owner phone was touched.
 
+### Refresh the existing library gateway
+
+Run on the operator Mac with Node 22. Keep the isolated authenticated
+`XDG_CONFIG_HOME`, existing owner session evidence (`VAULT_EVIDENCE`) and
+a new private directory path (`VAULT_OUTPUT`) outside Git. The log check
+summarizes seven days of request statuses and rejection events by revision.
+A 400 alone cannot distinguish a digest error from a schema rejection.
+Older revisions may lack structured rejection events and the codec header.
+
+```bash
+set -eu
+: "${XDG_CONFIG_HOME:?}" "${VAULT_EVIDENCE:?}" "${VAULT_OUTPUT:?}"
+vault="$PWD/prototypes/firebase-vault"
+project=cruxcontrol-auth-20261010
+npm --prefix "$vault" ci --ignore-scripts
+node "$vault/check-upload-logs.mjs"
+npm --prefix "$vault/gateway" ci --ignore-scripts
+npm --prefix "$vault/gateway" test
+npm --prefix "$vault/gateway" run build
+node "$vault/prepare-service.mjs" "$VAULT_EVIDENCE" "$VAULT_OUTPUT" "$project"
+(
+  cd "$VAULT_OUTPUT"
+  npm --prefix functions ci --ignore-scripts
+  "$vault/node_modules/.bin/firebase" deploy --only functions:private-vault-proof --project "$project" --non-interactive
+)
+node "$vault/check-live-codec.mjs"
+```
+
+Confirm the existing owner UID and project before deployment. Leave provisioning,
+IAM, billing, the catalog function and all stored copies alone. The final probe
+expects HTTP 401 and a matching codec fingerprint. It sends no credentials or
+library data. A source mismatch needs review even when a change is compatible.
+On the tablet keep a fresh offline export, retry online backup, and verify a
+current receipt and matching counts. A successful probe alone never establishes
+protection. Recheck the request log after the retry.
+
 ### Explicit cloud provisioning
 
 `provision-service.mjs` requires the prepared private package, the exact project,

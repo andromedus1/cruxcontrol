@@ -5,6 +5,7 @@ import { setImmediate } from 'node:timers/promises';
 import { test } from 'node:test';
 import { createVaultHandler } from './handler.mjs';
 import { ACCEPTANCE_POOLS, APPLICATION_POOLS, LIBRARY_POOL, MAX_BYTES, digest } from './contract.mjs';
+import { SPATIAL_PRESETS, createSpatialPreset } from '../../../web/src/light-effects/preset-library.ts';
 import { encodeLibraryBackup } from '../../../web/src/library-backup/codec.ts';
 import { draftContent, FIRST_DRAFT_ID } from '../../../web/src/drafts/test-fixtures.ts';
 import { kilterFullride7x10Definition } from '../../../web/src/domain/boards/definitions/kilter-fullride-7x10.ts';
@@ -73,6 +74,29 @@ async function harness(t) {
   });
   return { request, put, putTo, objects: store.objects, poolObjects, store, stores, counts };
 }
+
+test('library-v1 accepts and reads back every current app preset', async t => {
+  const h = await harness(t);
+  const denied = await h.request('/library-v1/snapshots', { headers: { Authorization: '' } });
+  assert.equal(denied.status, 401);
+  assert.equal(denied.headers.get('x-cruxcontrol-codec'), __VAULT_CODEC__);
+  assert.equal(h.counts.list, 0);
+  for (const [index, { kind }] of SPATIAL_PRESETS.entries()) {
+    await t.test(kind, async () => {
+      const draft = { ...library.drafts[0], effectGroups: [createSpatialPreset(kind, 42)] };
+      const bytes = Buffer.from(encodeLibraryBackup({ ...library, drafts: [draft] }, new Date(date)));
+      const slot = String(index).padStart(5, '0');
+      const response = await h.putTo(LIBRARY_POOL.id, slot, bytes);
+      const receipt = await response.json();
+      assert.equal(response.status, 201, receipt.error);
+      assert.equal(receipt.verified, true);
+      assert.equal(receipt.snapshot.sha256, digest(bytes));
+      const read = await h.request(`/${LIBRARY_POOL.id}/snapshots/${slot}`);
+      assert.equal(read.status, 200);
+      assert.deepEqual(Buffer.from(await read.arrayBuffer()), bytes);
+    });
+  }
+});
 
 test('independent requests discover and recover exact graded, trashed, effect and playlist bytes', async t => {
   const h = await harness(t);

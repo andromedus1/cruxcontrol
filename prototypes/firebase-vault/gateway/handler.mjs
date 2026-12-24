@@ -31,6 +31,7 @@ export function createVaultHandler({ ownerUid, verifyToken, store, stores = {} }
   const poolStores = { [PROOF_POOL.id]: store, ...stores };
   return async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-CruxControl-Codec', __VAULT_CODEC__);
     response.setHeader('X-Content-Type-Options', 'nosniff');
     const json = (status, value) => {
       response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -115,6 +116,9 @@ export function createVaultHandler({ ownerUid, verifyToken, store, stores = {} }
       if (!committed) throw new Error('Missing committed snapshot');
       receipt(committed, true);
     } catch (error) {
+      if (error instanceof RequestError && error.status === 400) {
+        console.warn(JSON.stringify({ event: 'vault-rejected', code: error.code, codec: __VAULT_CODEC__ }));
+      }
       if (!response.headersSent) json(error instanceof RequestError ? error.status : 503,
         { error: error instanceof RequestError ? error.code : 'STORAGE_UNAVAILABLE' });
       else response.destroy();

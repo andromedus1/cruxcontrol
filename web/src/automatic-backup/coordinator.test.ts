@@ -567,6 +567,60 @@ describe('automatic backup coordinator', () => {
     coordinator.close();
   });
 
+  it('keeps rejected bytes for manual retry without repeatedly uploading an unchanged revision', async () => {
+    vi.useFakeTimers();
+    const { vault, coordinator, preservation } = setup({ drafts: [climb('New preset')] });
+    coordinator.start();
+    await coordinator.retry();
+    vault.failNextUpload = new VaultError('invalid-backup');
+    await coordinator.useLocalLibrary();
+    const pending = preservation.record.control.pending!;
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(vault.uploadCalls).toHaveLength(1);
+    expect(coordinator.getSnapshot().phase).toBe('error');
+    expect(vault.staged.has(pending.id)).toBe(true);
+    await coordinator.retry();
+    expect(vault.uploadCalls[1]?.staged.id).toBe(pending.id);
+    expect(coordinator.getSnapshot().phase).toBe('protected');
+    coordinator.close();
+  });
+
+  it.each(['success', 'bad-stage', 'history-change'] as const)(
+    'only replaces a rejected empty-slot upload after safely staging a newer revision (%s)', async outcome => {
+      const { vault, preservation, coordinator } = setup({ drafts: [climb('Initial')] });
+      coordinator.start();
+      await coordinator.retry();
+      await coordinator.useLocalLibrary();
+      const first = vault.remote.get('00000');
+      preservation.commit(climb('Rejected'));
+      vault.failNextUpload = new VaultError('invalid-backup');
+      await coordinator.retry();
+      const pending = preservation.record.control.pending!;
+      expect(pending.revision).toBe(1);
+      preservation.commit(climb('Latest'));
+      vault.failNextUpload = new VaultError('invalid-backup');
+      if (outcome === 'bad-stage') vault.corruptNextStage = true;
+      if (outcome === 'history-change') vault.beforeUpload = async () => {
+        await vault.seed(encodeLibraryBackup({ drafts: [climb('Unexpected')], playlists: [] },
+          new Date(stableDate)), '00004');
+      };
+      await coordinator.retry();
+      expect(vault.remote.get('00000')).toEqual(first);
+      if (outcome === 'success') {
+        expect(vault.remote.get(pending.slot)?.text).toBe(encodeLibraryBackup(preservation.snapshot(), new Date(stableDate)));
+        expect(preservation.record.control.pending).toBeNull();
+        expect(preservation.record.control.protected?.revision).toBe(2);
+        expect(coordinator.getSnapshot().phase).toBe('protected');
+      } else {
+        expect(vault.remote.has(pending.slot)).toBe(false);
+        expect(preservation.record.control.pending).toEqual(pending);
+        expect(vault.staged.has(pending.id)).toBe(true);
+        expect(coordinator.getSnapshot().phase).toBe(outcome === 'history-change' ? 'discovery' : 'error');
+      }
+      coordinator.close();
+    },
+  );
+
   it('abandons an absent staged upload explicitly and captures the current revision again', async () => {
     const vault = new FakeVault();
     const draft = climb('Restage after missing file');
