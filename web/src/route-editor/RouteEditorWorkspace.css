@@ -48,6 +48,7 @@
 }
 .route-editor__rail,
 .route-editor__board {
+  min-width: 0;
   padding: var(--space-4);
 }
 .route-editor__rail {
@@ -354,6 +355,8 @@
   font: var(--font-size-xs)/1 var(--font-mono);
 }
 .route-editor__board .board-renderer__viewport {
+  /* Extra space outside the gesture target remains scrollable at every zoom. */
+  width: calc(100% - 2rem);
   max-width: 38rem;
   margin: auto;
 }

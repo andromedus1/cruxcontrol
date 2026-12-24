@@ -232,14 +232,16 @@ export function RouteEditorWorkspace({
             </button>
           </div>
           <p className="board-hint">
-            Tap a hold to apply the selected tool. Pinch to zoom and drag to pan. Arrow keys move
-            between holds; Enter or Space applies it.
+            Tap a hold to apply the tool. Swipe to scroll at 100%. Pinch to zoom, then drag to pan.
+            Swipe beside the board to scroll at any zoom. Arrow keys move between holds.
+            Enter or Space applies the tool.
           </p>
           <BoardRenderer
             definition={definition}
             assignments={state.content.assignments}
             lightScene={visualScene}
             interactionMode="select"
+            scrollPageWhenFitted
             scale={boardScale}
             onScaleChange={setBoardScale}
             labelledBy={boardHeading}

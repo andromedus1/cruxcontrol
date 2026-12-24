@@ -164,7 +164,9 @@ operates over, and the constraints it must satisfy. The _why_ lives in
 
 ### 3. Route Creation & Editing
 
-- Visual editor: create climbs by tapping holds on the board diagram.
+- Create climbs by tapping holds. At 100% a one-finger vertical swipe on the
+  editor board scrolls the page. Pinch to zoom, then drag to pan inside the
+  board. The side margins scroll the page at any zoom. Fit restores 100%.
 - Assign roles (start / middle / finish / foot-only), erase holds, or select any exact
   packed hardware color per hold.
 - Save empty, incomplete, unconventional, semantic, or custom-color drafts locally;

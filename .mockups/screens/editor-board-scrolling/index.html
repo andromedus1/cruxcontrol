@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor touch layout</title>
+<style>
+body{background:#fff9eb;color:#342a19;font:16px system-ui;margin:0}main{padding:20vh clamp(28px,6vw,44px) 70vh;max-width:608px;margin:auto}
+section{aspect-ratio:7/10;overflow:auto;touch-action:pan-y;background:#c8aa78}
+div{width:100%;aspect-ratio:7/10;background:radial-gradient(ellipse,#564638 18%,transparent 20%) 0 0/8% 6%}
+button{padding:12px;background:#755a16;color:white;border:0;border-radius:8px}
+</style>
+<main><h1>Edit climb</h1><button>Zoom in</button>
+<p>Swipe to scroll at 100%. When zoomed, drag the board to pan or swipe beside it to scroll the page.</p>
+<section><div></div></section><p>Below the board</p></main>
+<script>
+const board=document.querySelector('div'), button=document.querySelector('button')
+button.onclick=()=>{const fit=button.textContent==='Fit';board.style.width=fit?'100%':'200%';board.parentElement.style.touchAction=fit?'pan-y':'pan-x pan-y';button.textContent=fit?'Zoom in':'Fit'}
+</script></html>
