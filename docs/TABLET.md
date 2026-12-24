@@ -14,7 +14,8 @@ fallback. Its library may now be stale.
 2. Target the confirmed SM-X133 only. Verify the installed native package
    `io.github.andromedus1.cruxcontrol.prototype`, version and signer. Wait for saves,
    leave the editor and play-through, disconnect the board and check online backup.
-   In **Back up & restore** choose **Save library backup file**. Save and validate
+   On the compact layout use **⋮** beside the workspace tabs, then
+   **Save or recover a backup file**. In **Back up & restore** choose **Save library backup file**. Save and validate
    a fresh tablet export in a private laptop directory before the update.
 3. Use the [private release recipe](../prototypes/ios/README.md#android-interaction-and-retained-private-signing)
    with a higher version code and the same application ID and signer. Verify the
@@ -25,7 +26,9 @@ fallback. Its library may now be stale.
 4. Reopen and export the tablet library to a **second** file. Use the comparison
    below with the pre-update and post-update files. Require an exact match before
    adding artwork. Verify the existing Images list, catalog and backup state.
-5. Import **all five** collections in this session. Under **Lists → Import list →
+5. For a routine update, stop here after confirming online protection. Leave
+   all existing art and edits intact. Only for the first art setup, import
+   **all five** collections. Under **Lists → Import list →
    Wall art collection**, choose each of Winter Lights, Spring Bloom, Summer Skies,
    Autumn Glow and After Hours. Review eight new pictures per pack, then choose
    **Import as new list** once per missing pack. Check for prior imports first.
@@ -48,7 +51,16 @@ node --experimental-strip-types scripts/verify-tablet-art.mjs "$AFTER_EXPORT" "$
 - Confirm the app finds the board with Location enabled. Use **Play list** on
   Winter Lights, choose 5 seconds and start the slideshow. Check Next, Pause,
   wraparound and a sample from each collection. Keep the screen awake while
-  presenting. Backgrounding pauses the timer and can disconnect Bluetooth.
+  presenting. Backgrounding pauses the timer. Check the following separately.
+- With a climb lit, switch apps and return, then lock and unlock with Keep
+  screen awake off. After each, check connection and light a different climb.
+  Android keeps an established link and tries once on resume if the device
+  reported a drop while paused. A manual disconnect must survive both tests.
+  Force-closing the process ends the session.
+- In Lists choose a non-first list and a non-first row. View, edit, save and
+  press Back twice. Expect the climb in context and then its list. Repeat
+  with Android Back. Direct Edit from the row’s ⋮ returns straight to the list.
+  Check the same return from a local detail and a filtered Kilter page.
 - Use a separate test draft for animation testing after the export comparison.
   With the owner operating the board, try Snake with Eat and grow, Twin satellites
   (6), Snow flurry (8), Radar sweep (6) and Candlelight (9) **one at a time**.

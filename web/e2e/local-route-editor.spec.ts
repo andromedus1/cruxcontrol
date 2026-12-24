@@ -164,6 +164,7 @@ test('persists multi-list membership, manual order, and Trash-safe resolution', 
 
   await page.getByRole('button', { name: /Lists.*2 lists/ }).click();
   await page.getByRole('button', { name: /Projects.*2 climbs/ }).click();
+  await page.getByRole('button', { name: 'Options for Moon Arete' }).click();
   await page.getByRole('button', { name: 'Move up Moon Arete' }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toHaveText('Saved');
   await expect(page.locator('.playlist-entries li strong')).toHaveText([
@@ -210,6 +211,14 @@ test('persists multi-list membership, manual order, and Trash-safe resolution', 
   expect(projectsAfterRestore!.entries).toEqual(referencesBeforeTrash);
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByLabel('List name', { exact: true })).toHaveCount(0);
+  await restored.getByRole('button', { name: 'View Tidal Wave' }).click();
+  await expect(page.getByText('2 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit climb', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByText('2 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Exit play-through' }).click();
+  await expect(restored).toBeVisible();
   await page.getByRole('button', { name: 'Play list' }).click();
   await expect(page.getByText('1 of 2')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Moon Arete' })).toBeVisible();
@@ -284,6 +293,7 @@ test('exports and imports a two-climb list as fresh persistent local copies', as
   );
   expect(sourcePlaylist).toBeDefined();
 
+  await page.getByRole('button', { name: 'List options' }).click();
   await page.getByRole('button', { name: 'Share list' }).click();
   await expect(page.getByRole('heading', { name: 'Share list' })).toBeVisible();
   const downloadPromise = page.waitForEvent('download');

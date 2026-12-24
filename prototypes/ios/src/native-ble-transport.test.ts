@@ -387,6 +387,53 @@ describe('native BLE transport contract', () => {
     expect(sent[1]).toEqual([1, 1, 175, 2, 80, 3]);
   });
 
+  it('retains Android BLE across lock, refusing stale and background scenes', async () => {
+    const { client, transport, callbacks } = fixture();
+    await transport.requestAndConnect();
+    const send = () => transport.writeBatch([new Uint8Array([1])]);
+    const queued = send();
+    transport.pauseAndroidSession();
+    await expect(send()).rejects.toMatchObject({ code: 'disconnected' });
+    transport.setForeground(true);
+    await expect(queued).rejects.toMatchObject({ code: 'disconnected' });
+    expect(client.writeWithoutResponse).not.toHaveBeenCalled();
+    expect(client.disconnect).not.toHaveBeenCalled();
+    await send();
+    expect(client.writeWithoutResponse).toHaveBeenCalledOnce();
+    transport.pauseAndroidSession();
+    callbacks[0]!();
+    expect(transport.getState().status).toBe('disconnected');
+    expect(client.connect).toHaveBeenCalledOnce();
+    transport.setForeground(true);
+    await vi.waitFor(() => expect(transport.getState().status).toBe('connected'));
+    expect(client.connect).toHaveBeenCalledTimes(2);
+    expect(client.requestDevice).toHaveBeenCalledOnce();
+    expect(client.writeWithoutResponse).toHaveBeenCalledOnce();
+  });
+
+  it('stops after one failed resume attempt without reopening the chooser', async () => {
+    const { transport, client, callbacks } = fixture();
+    await transport.requestAndConnect();
+    transport.pauseAndroidSession();
+    callbacks[0]!();
+    client.connect.mockRejectedValueOnce(new Error('Out of range'));
+    transport.setForeground(true);
+    await vi.waitFor(() => expect(transport.getState().status).toBe('error'));
+    transport.setForeground(true);
+    expect(client.connect).toHaveBeenCalledTimes(2);
+    expect(client.requestDevice).toHaveBeenCalledOnce();
+  });
+
+  it('does not reopen an explicitly disconnected Android session', async () => {
+    const { transport, client } = fixture();
+    await transport.requestAndConnect();
+    transport.pauseAndroidSession();
+    await transport.disconnect();
+    transport.setForeground(true);
+    expect(client.disconnect).toHaveBeenCalledOnce();
+    expect(transport.getState().status).toBe('disconnected');
+  });
+
   it('disconnects a backgrounded session and sends nothing until explicit foreground reconnect', async () => {
     const { client, transport } = fixture();
     await transport.requestAndConnect();

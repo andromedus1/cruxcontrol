@@ -54,6 +54,8 @@ export class NativeBleByteTransport implements BoardByteTransport {
   private connecting = false;
   private initialized = false;
   private foreground = true;
+  private pauseEpoch = 0;
+  private pausedDeviceId: string | null = null;
   private queue: Promise<void> = Promise.resolve();
   private cleanup: Promise<void> = Promise.resolve();
 
@@ -88,12 +90,28 @@ export class NativeBleByteTransport implements BoardByteTransport {
     return this.connect(false, deviceId);
   }
 
+  pauseAndroidSession(): void {
+    // Retain only an established link. Pending scans and pairing still expire.
+    if (!this.foreground) return;
+    if (!this.connection) return this.setForeground(false);
+    this.pausedDeviceId = this.connection.device.id;
+    this.foreground = false;
+    this.pauseEpoch++;
+  }
+
   setForeground(active: boolean): void {
     this.foreground = active;
+    const pausedId = this.pausedDeviceId;
+    this.pausedDeviceId = null;
     if (!active) this.forceDisconnect();
+    else if (pausedId && this.state.status === 'disconnected' && this.remembered?.id === pausedId) {
+      // One attempt for a peripheral that dropped while locked. connect publishes errors.
+      void this.reconnect(pausedId).catch(() => undefined);
+    }
   }
 
   async disconnect(): Promise<void> {
+    this.pausedDeviceId = null;
     const generation = ++this.generation;
     this.connection = null;
     if (!this.client || !this.capability.supported) return;
@@ -128,11 +146,14 @@ export class NativeBleByteTransport implements BoardByteTransport {
       return Promise.reject(new BoardTransportError('write-failed', 'No board data was provided.'));
     }
     const connection = this.connection;
-    if (!connection) return Promise.reject(disconnected());
+    if (!connection || !this.foreground) return Promise.reject(disconnected());
+    const epoch = this.pauseEpoch;
     const copies = chunks.map((chunk) => new Uint8Array(chunk));
     const run = this.queue.then(async () => {
+      // Finish an already-started packet, but never start a queued scene across pause.
+      if (!this.foreground || epoch !== this.pauseEpoch) throw disconnected();
       const assertReady = () => {
-        this.assertCurrent(connection.generation);
+        if (connection.generation !== this.generation) throw disconnected();
         if (this.connection !== connection) throw disconnected();
         if (options?.signal.aborted)
           throw new BoardTransportError('write-failed', 'Board transmission was cancelled.');

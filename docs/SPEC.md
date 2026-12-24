@@ -295,6 +295,10 @@ operates over, and the constraints it must satisfy. The _why_ lives in
 ### 8. Playlists (Curated Climb Lists)
 
 - Create named, hand-picked, **manually reorderable** lists of climbs.
+  Play list stays beside the selected name. Its ⋮ opens Edit list, Share list and
+  Delete list. Each row opens View at its own position in play-through. Its ⋮
+  offers local editing, reordering and removal. Routine backup history opens
+  through the workspace ⋮. Unresolved recovery decisions and errors remain visible.
 - A playlist is a CruxControl-local construct (Kilter has no playlist concept);
   it stores ordered, unique references to either stable local climb IDs or
   namespaced provider + layout revision + source climb IDs.

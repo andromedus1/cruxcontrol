@@ -128,7 +128,6 @@ function renderLibrary(
               ]);
         }}
         onRefresh={refresh}
-        onOpenLocalClimb={vi.fn()}
         onSafetyStateChange={options.onSafetyStateChange}
         initialImportFragment={options.initialImportFragment}
         history={options.history}
@@ -138,6 +137,11 @@ function renderLibrary(
 
   render(<Harness />);
   return { repository, getStored: () => stored, applyPendingChanged: () => applyPendingChanged() };
+}
+
+function openListEditor() {
+  fireEvent.click(screen.getByRole('button', { name: 'List options' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit list' }));
 }
 
 describe('PlaylistLibrary', () => {
@@ -151,6 +155,7 @@ describe('PlaylistLibrary', () => {
 
     // The selector renders before the selected record hydrates the edit form.
     // Wait for that form state before simulating the next user interaction.
+    openListEditor();
     await waitFor(() => expect(screen.getByLabelText('List name')).toHaveValue('Weekend projects'));
     fireEvent.change(screen.getByLabelText('List name'), {
       target: { value: 'Saturday projects' },
@@ -166,6 +171,7 @@ describe('PlaylistLibrary', () => {
 
     await waitFor(() => expect(screen.getByRole('status', { name: 'List changes' })).toHaveTextContent('Saved'));
     vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'List options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete list' }));
     await waitFor(() => expect(repository.delete).toHaveBeenCalledOnce());
     expect(window.confirm).toHaveBeenCalledWith(
@@ -195,11 +201,14 @@ describe('PlaylistLibrary', () => {
     expect(
       within(entries).getByRole('button', { name: `View Missing local climb ${MISSING_ID}` }),
     ).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Options for Active climb' }));
     expect(within(entries).getByRole('button', { name: 'Move up Active climb' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: `Options for Missing local climb ${MISSING_ID}` }));
     expect(
       within(entries).getByRole('button', { name: `Move down Missing local climb ${MISSING_ID}` }),
     ).toBeDisabled();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Options for Trashed climb' }));
     fireEvent.click(within(entries).getByRole('button', { name: 'Move up Trashed climb' }));
     await waitFor(() => expect(repository.update).toHaveBeenCalledOnce());
     expect(getStored()[0]?.entries.map((entry) => entry.kind === 'local' && entry.id)).toEqual([
@@ -208,6 +217,7 @@ describe('PlaylistLibrary', () => {
       MISSING_ID,
     ]);
 
+    fireEvent.click(screen.getByRole('button', { name: `Options for Missing local climb ${MISSING_ID}` }));
     fireEvent.click(within(entries).getByRole('button', { name: /Remove Missing local climb/ }));
     await waitFor(() => expect(repository.update).toHaveBeenCalledTimes(2));
     expect(getStored()[0]?.entries).toHaveLength(2);
@@ -262,6 +272,7 @@ describe('PlaylistLibrary', () => {
         storedPlaylist(content, Number(revision) + 1, id),
       );
 
+    openListEditor();
     fireEvent.change(await screen.findByLabelText('Notes'), { target: { value: 'Retry me' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Storage is busy.');
@@ -279,6 +290,7 @@ describe('PlaylistLibrary', () => {
     );
     const { applyPendingChanged } = renderLibrary([first, second], [], { deferChanged: true });
 
+    openListEditor();
     await waitFor(() => expect(screen.getByLabelText('List name')).toHaveValue('First list'));
     fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Updated notes' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -328,6 +340,7 @@ describe('PlaylistLibrary', () => {
     expect(screen.getByRole('heading', { name: 'Trashed climb' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Empty list.*0 climbs/ }));
+    openListEditor();
     expect(screen.getByLabelText('List name')).toHaveValue('Empty list');
     expect(screen.getByRole('button', { name: 'Play list' })).toBeDisabled();
     expect(repository.update).not.toHaveBeenCalled();
@@ -336,6 +349,7 @@ describe('PlaylistLibrary', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mixed list.*2 climbs/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Play list' }));
     fireEvent.click(screen.getByRole('button', { name: 'Exit play-through' }));
+    openListEditor();
     expect(screen.getByLabelText('List name')).toHaveValue('Mixed list');
     expect(screen.getByLabelText('Notes')).toHaveValue('Keep the order.');
   });
@@ -349,11 +363,12 @@ describe('PlaylistLibrary', () => {
     });
     renderLibrary([playlist], [active]);
 
+    fireEvent.click(screen.getByRole('button', { name: 'List options' }));
     const share = await screen.findByRole('button', { name: 'Share list' });
     fireEvent.click(share);
     expect(screen.getByRole('heading', { name: 'Share list' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close sharing' }));
-    await waitFor(() => expect(share).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'List options' })).toHaveFocus());
 
     const importList = screen.getByRole('button', { name: 'Import list' });
     fireEvent.click(importList);

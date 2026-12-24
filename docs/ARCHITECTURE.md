@@ -138,8 +138,9 @@ feature item bodies in `.work/`, not here. Capabilities are in
    browser inspection of prototype assets exposes unsupported control. A storyboard-
    backed scene delegate forwards cold and warm URLs through Capacitor's existing
    application delegate proxy. Device
-   selection is explicit and session-only. Native backgrounding disconnects and
-   invalidates pending work; return requires explicit reconnect before effects resume.
+   selection is explicit and session-only. Android retains the active link on pause,
+   blocks new batches and retries the same device once on resume after a reported
+   loss during pause. iOS disconnects on pause and requires explicit reconnect.
    Copied buffers, FIFO batches, generation checks, discovered write modes, and native
    operation timeouts enforce the transport contract. Real iPhone delivery remains unverified.
 5. **Board Renderer** — definition-driven geometry, role colors, and selection.

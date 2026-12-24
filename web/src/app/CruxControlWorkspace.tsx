@@ -565,48 +565,51 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
         inert={updateBlocksWorkspace || undefined}
         aria-busy={updateBlocksWorkspace || undefined}
       >
-      <nav className="collection-switch" aria-label="Workspace destinations">
-        {destinations.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={collection === value}
-            onClick={() => {
-              setCollection(value);
-              setPlaylistEditReturn(null);
-              setSelectedKey(null);
-              setMembership(null);
-            }}
-          >
-            <span>{value === 'lists' ? 'Lists' : value === 'kilter' ? 'Kilter' : collectionCopy[value].label}</span>
-            {value !== 'kilter' && <span
-              className="collection-switch__count"
-              aria-label={`${counts[value]} ${
-                value === 'lists'
-                  ? counts[value] === 1
-                    ? 'list'
-                    : 'lists'
-                  : counts[value] === 1
-                    ? 'climb'
-                    : 'climbs'
-              }`}
-            >{counts[value]}</span>}
-          </button>
-        ))}
-      </nav>
-      {runtime.backup && (
-        <div className="workspace-library-actions">
-          {runtime.automaticBackup
-            ? <BackupStatusLine
-                automaticBackup={runtime.automaticBackup}
-                onManage={() => setManagingAutomaticBackup(true)}
-                manageButtonRef={backupButtonRef}
-              />
-            : <button ref={backupButtonRef} className="button button--secondary" type="button" onClick={() => setBackingUp(true)}>
-                Back up &amp; restore
-              </button>}
-        </div>
-      )}
+      <div className="workspace-destinations">
+        <nav className="collection-switch" aria-label="Workspace destinations">
+          {destinations.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={collection === value}
+              onClick={() => {
+                setCollection(value);
+                setPlaylistEditReturn(null);
+                setSelectedKey(null);
+                setMembership(null);
+              }}
+            >
+              <span>{value === 'lists' ? 'Lists' : value === 'kilter' ? 'Kilter' : collectionCopy[value].label}</span>
+              {value !== 'kilter' && <span
+                className="collection-switch__count"
+                aria-label={`${counts[value]} ${
+                  value === 'lists'
+                    ? counts[value] === 1
+                      ? 'list'
+                      : 'lists'
+                    : counts[value] === 1
+                      ? 'climb'
+                      : 'climbs'
+                }`}
+              >{counts[value]}</span>}
+            </button>
+          ))}
+        </nav>
+        {runtime.backup && (
+          <div className="workspace-library-actions">
+            {runtime.automaticBackup
+              ? <BackupStatusLine
+                  automaticBackup={runtime.automaticBackup}
+                  onManage={() => setManagingAutomaticBackup(true)}
+                  manageButtonRef={backupButtonRef}
+                />
+              : <button ref={backupButtonRef} className="button button--secondary" type="button"
+                  aria-label="Back up & restore" title="Back up & restore" onClick={() => setBackingUp(true)}>
+                  ⋮
+                </button>}
+          </div>
+        )}
+      </div>
       {error && (
         <div className="workspace-error" role="alert">
           <p>{error}</p>
@@ -729,12 +732,6 @@ function Workspace({ runtime, updateService }: CruxControlWorkspaceProps) {
             if (!draft || draft.trashedAt !== undefined || draftCompatibilityIssue(draft, runtime)) return;
             setPlaylistEditReturn(returnTo);
             setEditing(id);
-          }}
-          onOpenLocalClimb={(id) => {
-            const draft = drafts.find((candidate) => candidate.id === id);
-            if (!draft || draft.trashedAt !== undefined) return;
-            setCollection(draft.status === 'draft' ? 'drafts' : 'finished');
-            setSelectedKey(toClimbViewRecord(draft).key);
           }}
           initialImportFragment={
             globalThis.location?.hash.startsWith('#playlist=') ? globalThis.location.hash : null

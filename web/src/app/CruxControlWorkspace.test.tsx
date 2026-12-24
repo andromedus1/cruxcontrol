@@ -535,6 +535,8 @@ describe('CruxControlWorkspace', () => {
     const runtime = runtimeWith({}, { list: vi.fn().mockResolvedValue([playlist('Saved list')]) });
     const view = render(<CruxControlWorkspace runtime={runtime} />);
     fireEvent.click(screen.getByRole('button', { name: /Lists/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'List options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit list' }));
     const name = await screen.findByDisplayValue('Saved list');
     fireEvent.change(name, { target: { value: 'Unsaved list name' } });
     view.rerender(<CruxControlWorkspace runtime={{ ...runtime, playlists: { ...runtime.playlists, list: vi.fn().mockRejectedValue(new Error('Temporary read failure')) } }} />);
@@ -556,7 +558,7 @@ describe('CruxControlWorkspace', () => {
     expect(await screen.findByText('Playlist store unavailable')).toBeInTheDocument();
     lists.mockResolvedValue([playlist('Recovered list')]);
     fireEvent.click(screen.getByRole('button', { name: 'Retry loading lists' }));
-    expect(await screen.findByText('Recovered list')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Recovered list.*0 climbs/ })).toBeInTheDocument();
     expect(screen.queryByText('Playlist store unavailable')).not.toBeInTheDocument();
   });
 
@@ -603,11 +605,36 @@ describe('CruxControlWorkspace', () => {
     expect(screen.getByText('2 of 2')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Edited in circuit' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Exit play-through' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Options for Original' }));
     fireEvent.click(screen.getByRole('button', { name: 'Edit Original' }));
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Original');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByRole('button', { name: 'Play list' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+  });
+
+  it('unwinds playlist options, View and Edit in order with Android Back', async () => {
+    const backNavigation = createBackNavigation();
+    const list = playlist('Circuit', [{ kind: 'local', id: original.id }]);
+    const runtime = runtimeWith({ list: listCollections([original], []) }, {
+      list: vi.fn().mockResolvedValue([list]),
+    });
+    render(<CruxControlWorkspace runtime={{ ...runtime, backNavigation }} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Lists.*1 list/ }));
+    const options = screen.getByRole('button', { name: 'Options for Original' });
+    fireEvent.click(options);
+    expect(screen.getByRole('button', { name: 'Edit Original' })).toBeVisible();
+    const back = () => act(() => { expect(backNavigation.dispatch()).toBe(true); });
+    back();
+    expect(options).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'View Original' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit climb' }));
+    back();
+    expect(await screen.findByRole('heading', { name: 'Original' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Circuit' })).toBeVisible();
+    back();
+    expect(screen.getByRole('button', { name: 'View Original' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /Lists.*1 list/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it.each(['button', 'native'] as const)('honors %s Back at the instant an autosave becomes saved', async (source) => {
@@ -623,6 +650,7 @@ describe('CruxControlWorkspace', () => {
     }, { list: vi.fn().mockResolvedValue([storedList]) });
     render(<CruxControlWorkspace runtime={{ ...runtime, backNavigation }} />);
     fireEvent.click(await screen.findByRole('button', { name: /Lists.*1 list/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Options for Original' }));
     fireEvent.click(screen.getByRole('button', { name: 'Edit Original' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Saved before Back' } });
 
@@ -642,7 +670,7 @@ describe('CruxControlWorkspace', () => {
     observer.observe(chip, { childList: true, characterData: true, subtree: true });
     try {
       await requested;
-      expect(await screen.findByRole('button', { name: 'Edit Saved before Back' })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Options for Saved before Back' })).toBeInTheDocument();
       expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
       expect(saved).toMatchObject({ name: 'Saved before Back', revision: 2 });
       if (source === 'native') expect(consumed).toBe(true);
@@ -868,6 +896,7 @@ describe('CruxControlWorkspace', () => {
 
     render(<CruxControlWorkspace runtime={runtime} updateService={updateService} />);
     fireEvent.click(await screen.findByRole('button', { name: /Lists.*1 list/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Options for Original' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Remove Original from list' }));
     await waitFor(() => expect(update).toHaveBeenCalledOnce());
     await waitFor(() =>
@@ -936,6 +965,7 @@ describe('CruxControlWorkspace', () => {
     await waitFor(() => expect(blocked).toHaveBeenLastCalledWith('Wait for the catalog download or installation to finish before updating.'));
     fireEvent.click(screen.getByRole('button', { name: /Lists/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Projects.*1 climb/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Options for Original' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove Original from list' }));
     await waitFor(() => expect(update).toHaveBeenCalledOnce());
     await waitFor(() => expect(blocked).toHaveBeenLastCalledWith('Wait for the current library change to finish before updating.'));

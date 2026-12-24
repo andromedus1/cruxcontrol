@@ -133,7 +133,10 @@ describe("prototype runtime composition and lifetime", () => {
       vault: expect.any(Object),
     }));
     expect(automaticBackup.start).toHaveBeenCalledOnce();
+    const pause = vi.spyOn(NativeBleByteTransport.prototype, "pauseAndroidSession");
     callbacks.get("pause")!();
+    expect(pause).toHaveBeenCalledOnce();
+    pause.mockRestore();
     callbacks.get("resume")!();
     expect(automaticBackup.setForeground.mock.calls).toEqual([[false], [true]]);
     windowEvents.dispatchEvent(new Event("online"));

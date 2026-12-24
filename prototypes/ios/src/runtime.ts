@@ -59,6 +59,7 @@ export async function bindNativeLifecycle(
   onRestoredFileSaveFailure?: (event: RestoredListenerEvent) => void,
   automaticBackup?: Pick<AutomaticBackup, "setForeground" | "retry">,
   catalog?: Pick<CatalogService, "checkForUpdate">,
+  retainAndroidLink = false,
 ): Promise<() => void> {
   const handles: PluginListenerHandle[] = [];
   let disposed = false;
@@ -68,7 +69,8 @@ export async function bindNativeLifecycle(
     handles.push(
       await app.addListener("pause", () => {
         if (!disposed) {
-          transport.setForeground(false);
+          if (retainAndroidLink) transport.pauseAndroidSession();
+          else transport.setForeground(false);
           automaticBackup?.setForeground(false);
         }
       }),
@@ -168,6 +170,7 @@ export async function createPrototypeRuntime() {
       disposeLifecycle = await bindNativeLifecycle(
         transport, App, restoredFileSaveFailure?.publish, runtime.automaticBackup,
         platform === "android" ? runtime.catalog : undefined,
+        platform === "android",
       );
     }
     if (backNavigation) disposeBack = await bindAndroidBack(backNavigation, App);
