@@ -32,12 +32,12 @@ uses the existing play-through selection, so animation and static lighting keep
 their own limits. Cadence resets when leaving play-through. The timer pauses
 on visibility loss or unavailable entries. Connected hardware acceptance is pending.
 
-## Motion studies
+## Four additional effects
 
-The mockup offers Twin satellites (6), Snow flurry (8), Radar sweep (6), and
-Candlelight (9). These are previews only. The 20-light total leaves 14, 12, 14
+The preset picker offers Twin satellites (6), Snow flurry (8), Radar sweep (6), and
+Candlelight (9). The 20-light total leaves 14, 12, 14
 and 11 lights respectively for climbs. Check readability against real route
-colors before selecting any for production.
+colors during physical acceptance.
 
 ## Checks
 
@@ -49,8 +49,16 @@ browser test also exercised automatic advance, pause and edit. The full
 ## Tablet delivery
 
 Andrew will update from a GitHub-synchronized laptop with the tablet connected.
-At that session, compare pre/post tablet exports first, then add Winter Lights
-once. No auto-import. Keep the other collections optional. See the
+At that session, compare pre/post tablet exports first, then import all five
+collections once at Andrew’s request. Verify the resulting export with
+`scripts/verify-tablet-art.mjs`. No automatic writes on update. See the
 [update checklist](../../../docs/TABLET.md#update-the-existing-tablet-from-the-laptop).
 All 40 scenes pass the Fullride import plan and single API-2 packet check.
 Offline Chromium verified five write-free previews and a single confirmed import.
+
+
+The new effects use the existing v2 sparse renderer. Coverage includes editor
+save/reopen, protected holds, reduced reserves, API-2 colors, portable imports and
+whole-library backups. The delivery verifier accepted five new lists and 40 new
+pictures on synthetic data, and rejected changed original records and reordered
+artwork. Signed APK installation and Fullride checks require the laptop session.

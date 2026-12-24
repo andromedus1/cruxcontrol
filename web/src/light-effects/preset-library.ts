@@ -19,6 +19,10 @@ export const SPATIAL_PRESETS: readonly SpatialPreset[] = Object.freeze([
   { kind: 'shooting-stars', label: 'Shooting stars', footprint: 6, palette: [0x97], periodMs: 120_000, recipe: { kind: 'shooting-stars' } },
   { kind: 'jellyfish', label: 'Jellyfish', footprint: 9, palette: [0xd3], periodMs: 120_000, recipe: { kind: 'jellyfish' } },
   { kind: 'embers', label: 'Embers', footprint: 10, palette: [0xf5], periodMs: 120_000, recipe: { kind: 'embers' } },
+  { kind: 'twin-satellites', label: 'Twin satellites', footprint: 6, palette: [0x1f, 0xe3], periodMs: 120_000, recipe: { kind: 'twin-satellites' } },
+  { kind: 'snow-flurry', label: 'Snow flurry', footprint: 8, palette: [0xff, 0x9f], periodMs: 120_000, recipe: { kind: 'snow-flurry' } },
+  { kind: 'radar-sweep', label: 'Radar sweep', footprint: 6, palette: [0x1c, 0xff], periodMs: 120_000, recipe: { kind: 'radar-sweep' } },
+  { kind: 'candlelight', label: 'Candlelight', footprint: 9, palette: [0xf0, 0xfc, 0xf6], periodMs: 120_000, recipe: { kind: 'candlelight' } },
 ]);
 
 export function createSpatialPreset(kind: SpatialEffectKind, seed = Date.now()): SpatialLightEffectGroup {

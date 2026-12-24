@@ -40,7 +40,7 @@ const EFFECT_KINDS = new Set<LightEffectKind>([
   'alternate',
 ]);
 const SPATIAL_KINDS = new Set<SpatialEffectKind>([
-  'ocean-tide', 'tie-dye-spiral', 'matrix-rain', 'snake', 'beach-ball', 'pac-man', 'pong', 'bird-flock', 'frogger', 'pentagram', 'bumblebee', 'fireflies', 'shooting-stars', 'jellyfish', 'embers',
+  'ocean-tide', 'tie-dye-spiral', 'matrix-rain', 'snake', 'beach-ball', 'pac-man', 'pong', 'bird-flock', 'frogger', 'pentagram', 'bumblebee', 'fireflies', 'shooting-stars', 'jellyfish', 'embers', 'twin-satellites', 'snow-flurry', 'radar-sweep', 'candlelight',
 ]);
 
 function validRecipe(raw: Record<string, unknown>): boolean {
@@ -56,7 +56,8 @@ function validRecipe(raw: Record<string, unknown>): boolean {
     case 'frogger': return Number.isInteger(raw.lanes) && (raw.lanes as number) >= 1 && (raw.lanes as number) <= 8;
     case 'pentagram': return typeof raw.fadeRate === 'number' && Number.isFinite(raw.fadeRate) && raw.fadeRate > 0 && raw.fadeRate <= 8;
     case 'bumblebee': return typeof raw.hoverFraction === 'number' && Number.isFinite(raw.hoverFraction) && raw.hoverFraction >= 0 && raw.hoverFraction <= .8;
-    case 'fireflies': case 'shooting-stars': case 'jellyfish': case 'embers': return Object.keys(raw).length === 1;
+    case 'fireflies': case 'shooting-stars': case 'jellyfish': case 'embers':
+    case 'twin-satellites': case 'snow-flurry': case 'radar-sweep': case 'candlelight': return Object.keys(raw).length === 1;
     default: return false;
   }
 }

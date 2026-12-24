@@ -178,7 +178,8 @@ operates over, and the constraints it must satisfy. The _why_ lives in
 - Add editable assignment effects and independent spatial background presets: Ocean Tide,
   Tie-dye Spiral, Matrix Rain, Snake, Beach Ball, Pac-Man, Pong, Bird Flock,
   a fading circled inverted pentagram, Curious Bumblebee, Fireflies, Shooting Stars,
-  Jellyfish, and Embers. All fourteen available presets use version-2, closed themed
+  Jellyfish, Embers, Twin satellites, Snow flurry, Radar sweep and Candlelight.
+  All eighteen available presets use version-2, closed themed
   trajectories with 90–150-second defaults. Fireflies, Shooting Stars, Jellyfish, and
   Embers default to 120 seconds and reserve 8, 6, 9, and 10 lights respectively. These
   four presets are v2-only and use the shared palette, period, intensity, light reserve,
@@ -193,6 +194,10 @@ operates over, and the constraints it must satisfy. The _why_ lives in
   the old period and the new preset default. Presets default to unused holds, can target
   the board background or a painted selection, persist complete recipe snapshots, and
   always keep semantic climb roles exact and static.
+- Twin satellites, Snow flurry, Radar sweep and Candlelight reserve 6, 8, 6 and 9
+  lights respectively. Each is a version-2 background with a two-minute loop,
+  editable palette, target, intensity, period and light reserve. A masked target
+  goes dark instead of displacing the effect onto a different hold.
 - Snake v2 follows a simple closed circuit on eligible holds. A selection with no
   usable circuit displays at most one light. New Snake groups enable Eat and grow.
   An orange target stays fixed until the head reaches it. Each meal adds one

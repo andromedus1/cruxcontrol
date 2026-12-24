@@ -9,7 +9,7 @@ import { createSpatialPreset } from './preset-library';
 import { renderSpatialGroup } from './spatial-frame';
 import { prepareSpatialGeometry } from './spatial-geometry';
 
-const kinds = ['matrix-rain', 'fireflies', 'shooting-stars', 'jellyfish', 'embers'] as const;
+const kinds = ['matrix-rain', 'fireflies', 'shooting-stars', 'jellyfish', 'embers', 'twin-satellites', 'snow-flurry', 'radar-sweep', 'candlelight'] as const;
 const geometry = prepareSpatialGeometry(definition);
 const assignments: readonly BoardHoldAssignment[] = [];
 const point = (light: LightScene[number]) => geometry.byId.get(light.placementId)!;

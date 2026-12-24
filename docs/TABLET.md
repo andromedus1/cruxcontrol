@@ -25,17 +25,38 @@ fallback. Its library may now be stale.
 4. Reopen and export the tablet library to a **second** file. Use the comparison
    below with the pre-update and post-update files. Require an exact match before
    adding artwork. Verify the existing Images list, catalog and backup state.
-5. Andrew wants **Winter Lights** added at this handoff. Check whether it already
-   exists before importing. Choose **Lists → Import list → Wall art collection →
-   Winter Lights**. Review eight new local pictures, then **Import as new list**
-   once. The other four packs are optional. Keep the original Images list and
-   all pre-existing climbs untouched.
-6. Export once more. Confirm the only additions are the intended list and its
-   eight new editable members in preview order, with original IDs, contents
-   and ordering preserved for all prior records. Confirm online protection for
-   the updated library. Test **Play list → Start slideshow** at a short interval,
-   pause, inspect static lighting and verify Snake food and growth separately.
-   Use **Keep screen awake** for ongoing display. The presentation pauses when hidden.
+5. Import **all five** collections in this session. Under **Lists → Import list →
+   Wall art collection**, choose each of Winter Lights, Spring Bloom, Summer Skies,
+   Autumn Glow and After Hours. Review eight new pictures per pack, then choose
+   **Import as new list** once per missing pack. Check for prior imports first.
+   Preserve existing lists and edits. If an import looks partial, stop and reconcile
+   it before retrying. Leave Andrew’s original Images list intact.
+6. Before editing any pictures, export again to a third private file. In the
+   laptop checkout with Node 22, compare the post-update, pre-art export with
+   the final export using the command below. It checks original records, exact
+   content and order for newly added lists, and unexpected additions. With no
+   previous imports the expected change is five playlists and 40 pictures.
+   Review any already-present collections separately. Check online protection
+   for the updated library and retain all three exports outside Git.
+
+```bash
+node --experimental-strip-types scripts/verify-tablet-art.mjs "$AFTER_EXPORT" "$ART_EXPORT"
+```
+
+## Smoke test the release
+
+- Confirm the app finds the board with Location enabled. Use **Play list** on
+  Winter Lights, choose 5 seconds and start the slideshow. Check Next, Pause,
+  wraparound and a sample from each collection. Keep the screen awake while
+  presenting. Backgrounding pauses the timer and can disconnect Bluetooth.
+- Use a separate test draft for animation testing after the export comparison.
+  With the owner operating the board, try Snake with Eat and grow, Twin satellites
+  (6), Snow flurry (8), Radar sweep (6) and Candlelight (9) **one at a time**.
+  Leave at most 11 climb holds for this test so even the largest preset fits the
+  20-light animated limit. The display pictures exceed that limit on their own.
+  Do not add an animation to an imported picture for this test.
+- Verify saved effects reopen. Keep release 33 and its backup for reference.
+  It cannot read recipes created with the four new preset kinds.
 
 ## Compare two exports
 

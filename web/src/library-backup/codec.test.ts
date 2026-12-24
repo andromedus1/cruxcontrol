@@ -148,7 +148,7 @@ describe('library backup codec', () => {
 
   it('exports and restores all new sparse recipes without changing library contents', () => {
     const source = sourceSnapshot();
-    source.drafts[0] = { ...source.drafts[0]!, effectGroups: (['fireflies', 'shooting-stars', 'jellyfish', 'embers'] as const).map((kind) => ({
+    source.drafts[0] = { ...source.drafts[0]!, effectGroups: (['fireflies', 'shooting-stars', 'jellyfish', 'embers', 'twin-satellites', 'snow-flurry', 'radar-sweep', 'candlelight'] as const).map((kind) => ({
       ...createSpatialPreset(kind, -7),
       palette: [apiLevel3Color(0x83)], periodMs: 61_000, intensity: .4,
     })) };

@@ -24,6 +24,10 @@ describe('version 2 spatial loops', () => {
       'shooting-stars': 120_000,
       jellyfish: 120_000,
       embers: 120_000,
+      'twin-satellites': 120_000,
+      'snow-flurry': 120_000,
+      'radar-sweep': 120_000,
+      'candlelight': 120_000,
     });
   });
 

@@ -23,7 +23,7 @@ export interface AssignedLightEffectGroup {
 export type SpatialEffectKind =
   | 'ocean-tide' | 'tie-dye-spiral' | 'matrix-rain' | 'snake'
   | 'beach-ball' | 'pac-man' | 'pong' | 'bird-flock' | 'frogger' | 'pentagram' | 'bumblebee'
-  | 'fireflies' | 'shooting-stars' | 'jellyfish' | 'embers';
+  | 'fireflies' | 'shooting-stars' | 'jellyfish' | 'embers' | 'twin-satellites' | 'snow-flurry' | 'radar-sweep' | 'candlelight';
 
 export type SpatialRecipe =
   | { readonly kind: 'ocean-tide'; readonly direction: 'in' | 'out'; readonly foam: number }
@@ -40,11 +40,16 @@ export type SpatialRecipe =
   | { readonly kind: 'fireflies' }
   | { readonly kind: 'shooting-stars' }
   | { readonly kind: 'jellyfish' }
-  | { readonly kind: 'embers' };
+  | { readonly kind: 'embers' }
+  | { readonly kind: 'twin-satellites' }
+  | { readonly kind: 'snow-flurry' }
+  | { readonly kind: 'radar-sweep' }
+  | { readonly kind: 'candlelight' };
 
-export function requiresSpatialRecipeV2(kind: SpatialEffectKind): kind is 'bumblebee' | 'fireflies' | 'shooting-stars' | 'jellyfish' | 'embers' {
+export function requiresSpatialRecipeV2(kind: SpatialEffectKind): kind is 'bumblebee' | 'fireflies' | 'shooting-stars' | 'jellyfish' | 'embers' | 'twin-satellites' | 'snow-flurry' | 'radar-sweep' | 'candlelight' {
   return kind === 'bumblebee' || kind === 'fireflies' || kind === 'shooting-stars'
-    || kind === 'jellyfish' || kind === 'embers';
+    || kind === 'jellyfish' || kind === 'embers'
+    || kind === 'twin-satellites' || kind === 'snow-flurry' || kind === 'radar-sweep' || kind === 'candlelight';
 }
 
 export interface SpatialEffectTarget {

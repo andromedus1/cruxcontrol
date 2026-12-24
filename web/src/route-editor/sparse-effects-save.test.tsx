@@ -13,6 +13,10 @@ import { unopenedCatalogService } from '../catalog/test-service.ts';
 const presets = [
   ['Fireflies', 'fireflies', 8], ['Shooting stars', 'shooting-stars', 6],
   ['Jellyfish', 'jellyfish', 9], ['Embers', 'embers', 10],
+  ['Twin satellites', 'twin-satellites', 6],
+  ['Snow flurry', 'snow-flurry', 8],
+  ['Radar sweep', 'radar-sweep', 6],
+  ['Candlelight', 'candlelight', 9],
 ] as const;
 
 describe('sparse effect editing and persistence', () => {
@@ -49,9 +53,10 @@ describe('sparse effect editing and persistence', () => {
     expect(screen.queryByLabelText('Effect direction')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Effect footprint')).toHaveValue(reserve);
     expect(screen.getByLabelText('Effect cycle time')).toHaveValue('120000');
-    const oldColor = screen.getByRole('button', { name: /Remove color/ });
+    const oldColors = screen.getAllByRole('button', { name: /Remove color/ });
     fireEvent.click(screen.getByRole('button', { name: 'Add current color' }));
-    fireEvent.click(oldColor);
+    // Remove from the end because each button key includes its palette index.
+    for (const button of oldColors.reverse()) fireEvent.click(button);
     fireEvent.change(screen.getByLabelText('Effect cycle time'), { target: { value: '61000' } });
     fireEvent.change(screen.getByLabelText('Effect intensity'), { target: { value: '40' } });
 

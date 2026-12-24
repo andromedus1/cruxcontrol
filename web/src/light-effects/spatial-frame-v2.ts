@@ -619,6 +619,10 @@ export function renderSpatialGroupV2(
     case 'shooting-stars':
     case 'jellyfish':
     case 'embers':
+    case 'twin-satellites':
+    case 'snow-flurry':
+    case 'radar-sweep':
+    case 'candlelight':
       scene = renderSparseScene(definition, group, geometry.points, points, clock);
       break;
   }
