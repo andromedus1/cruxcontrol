@@ -10,6 +10,8 @@ import {
 } from './portable-import.ts';
 import { MAX_PORTABLE_PLAYLIST_BYTES } from './portable-types.ts';
 import type { LocalPlaylistRepository } from './repository.ts';
+import { kilterFullride7x10Definition } from '../domain/boards/definitions/kilter-fullride-7x10.ts';
+import { wallArt } from './wall-art.ts';
 import './playlists.css';
 import { useBackAction } from '../app/use-back-action.ts';
 import {
@@ -71,6 +73,9 @@ export function PlaylistImportDialog({
   const [sourceLabel, setSourceLabel] = useState('');
   const [status, setStatus] = useState<ImportStatus | null>(null);
   const [phase, setPhase] = useState<'preview' | 'importing' | 'complete'>('preview');
+  const [collection, setCollection] = useState('');
+  const artwork = wallArt.find(({ title }) => title === collection);
+  const sourceDisabled = phase !== 'preview' || status?.kind === 'progress';
   const historyAdapter = useMemo(
     () => history ?? browserPlaylistHistoryAdapter(),
     [history],
@@ -116,12 +121,18 @@ export function PlaylistImportDialog({
   }
   useBackAction(close);
 
-  async function chooseFile(file: File): Promise<void> {
+  async function chooseSource(source: File | (typeof wallArt)[number] | undefined): Promise<void> {
+    setCollection(source && 'title' in source ? source.title : '');
     setPlan(null);
-    setSourceLabel(file.name);
+    if (!source) {
+      setStatus(null);
+      return;
+    }
+    const label = 'title' in source ? source.title : source.name;
+    setSourceLabel(label);
     setStatus({ kind: 'progress', message: 'Reading playlist file…' });
     onOperationStart?.();
-    if (file.size > MAX_PORTABLE_PLAYLIST_BYTES) {
+    if ('size' in source && source.size > MAX_PORTABLE_PLAYLIST_BYTES) {
       setStatus({
         kind: 'error',
         message: `Playlist files must not exceed ${MAX_PORTABLE_PLAYLIST_BYTES} bytes.`,
@@ -130,11 +141,11 @@ export function PlaylistImportDialog({
       return;
     }
     try {
-      const text = await readFileText(file);
+      const text = 'load' in source ? (await source.load()).default : await readFileText(source);
       if (new TextEncoder().encode(text).length > MAX_PORTABLE_PLAYLIST_BYTES) {
         throw new Error(`Playlist files must not exceed ${MAX_PORTABLE_PLAYLIST_BYTES} bytes.`);
       }
-      acceptSource(JSON.parse(text) as unknown, file.name);
+      acceptSource(JSON.parse(text) as unknown, label);
     } catch (error) {
       setPlan(null);
       setStatus({ kind: 'error', message: message(error) });
@@ -215,17 +226,26 @@ export function PlaylistImportDialog({
         <input
           type="file"
           accept=".cruxplaylist.json,application/json"
-          disabled={phase === 'importing' || phase === 'complete'}
+          disabled={sourceDisabled}
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
-            if (file) void chooseFile(file);
+            if (file) void chooseSource(file);
           }}
         />
       </label>
+      {installation.definition.id === kilterFullride7x10Definition.id && (
+        <label className="playlist-portable-file">
+          Wall art collection
+          <select value={collection} disabled={sourceDisabled}
+            onChange={(event) => void chooseSource(wallArt.find(item => item.title === event.target.value))}>
+            <option value="">Choose a collection…</option>
+            {wallArt.map(({ title }) => <option key={title}>{title}</option>)}
+          </select>
+        </label>
+      )}
       <p className="playlist-muted">
-        Choose a CruxControl playlist file, or preview the playlist supplied by this page’s share
-        link. Nothing is written until you confirm.
+        Preview a file, shared link or wall art collection. Nothing is written until you confirm.
       </p>
       {status && (
         <div
@@ -241,6 +261,11 @@ export function PlaylistImportDialog({
           <p className="eyebrow">Preview · {sourceLabel}</p>
           <h3 id="playlist-import-preview-name">{plan.source.playlist.name}</h3>
           {plan.source.playlist.notes && <p>{plan.source.playlist.notes}</p>}
+          {artwork && (
+            <img src={artwork.preview} className="playlist-art-preview"
+              alt={plan.source.playlist.entries.map(entry =>
+                entry.kind === 'local-snapshot' ? entry.snapshot.name : '').join(', ')} />
+          )}
           <dl>
             <div>
               <dt>New local climb copies</dt>

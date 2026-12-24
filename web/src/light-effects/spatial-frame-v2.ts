@@ -1,3 +1,4 @@
+import { snakeGrowth, snakeLoop } from './snake-loop';
 import { renderSparseScene } from './spatial-sparse';
 import { samplePongPose } from './spatial-pong';
 import type { BoardHoldAssignment, SpatialLightEffectGroup } from '../board-renderer/types';
@@ -212,7 +213,9 @@ function pathForCached(
 ): readonly SpatialPoint[] {
   const cached = pathCache.get(group);
   if (cached?.definition === definition && cached.assignments === assignments && cached.frameCount === frameCount) return cached.path;
-  const path = pathFor(geometry, group, frameCount, eligiblePoints);
+  const path = group.recipe.kind === 'snake'
+    ? snakeLoop(geometry, eligiblePoints, frameCount, group.seed)
+    : pathFor(geometry, group, frameCount, eligiblePoints);
   pathCache.set(group, { definition, assignments, frameCount, path });
   return path;
 }
@@ -393,10 +396,19 @@ function pathScene(
     const ghost = at(-Math.max(1, Math.floor(group.footprint / 2)));
     targets.push({ placementId: ghost.id, x: ghost.x, y: ghost.y, color: scaledColor(definition, group, palette[1] ?? palette[0]!) });
   } else {
-    const length = Math.min(Math.max(1, Math.round(recipe.kind === 'snake' ? recipe.bodyLength : 1)), group.footprint);
+    const limit = Math.min(recipe.kind === 'snake' ? recipe.bodyLength : 1, group.footprint, path.length);
+    const growth = recipe.kind === 'snake' && recipe.grow && path.length >= 4
+      ? snakeGrowth(index, path.length, limit)
+      : null;
+    const length = growth?.length ?? limit;
     for (let offset = -1; offset > -length; offset -= 1) {
       const body = at(offset);
       targets.push({ placementId: body.id, x: body.x, y: body.y, color: colorAt(definition, group, clock.phase, 0.1 + Math.abs(offset) / 16) });
+    }
+    if (growth && growth.food !== null) {
+      const food = at(growth.food - index);
+      const orange = packApiLevel3Color({ red: 255, green: 128, blue: 0 });
+      targets.push({ placementId: food.id, x: food.x, y: food.y, color: scaledColor(definition, group, orange) });
     }
   }
   return project(targets, points, group.footprint);
@@ -607,6 +619,10 @@ export function renderSpatialGroupV2(
     case 'shooting-stars':
     case 'jellyfish':
     case 'embers':
+    case 'twin-satellites':
+    case 'snow-flurry':
+    case 'radar-sweep':
+    case 'candlelight':
       scene = renderSparseScene(definition, group, geometry.points, points, clock);
       break;
   }

@@ -82,7 +82,7 @@ describe('local draft codec', () => {
     const source = draft({ effectGroups: [spatial] });
     expect(decodeStoredDraft(encodeStoredDraft(source))).toEqual(source);
   });
-  it.each(['fireflies', 'shooting-stars', 'jellyfish', 'embers'] as const)('preserves authored %s snapshots and rejects invalid versions or shape fields', (kind) => {
+  it.each(['fireflies', 'shooting-stars', 'jellyfish', 'embers', 'twin-satellites', 'snow-flurry', 'radar-sweep', 'candlelight'] as const)('preserves authored %s snapshots and rejects invalid versions or shape fields', (kind) => {
     const points = kilterFullride7x10Definition.placements;
     const group = { ...createSpatialPreset(kind, -7), palette: [apiLevel3Color(0x83), apiLevel3Color(0x1b)],
       periodMs: 61_000, intensity: .4, footprint: 3,

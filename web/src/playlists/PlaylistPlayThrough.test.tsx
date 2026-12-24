@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { BoardLightController, BoardLightState } from '../board-control/light-controller.ts';
 import { kilterFullride7x10Definition as definition } from '../domain/boards/definitions/kilter-fullride-7x10.ts';
@@ -82,6 +82,61 @@ const disconnectedState: BoardLightState = {
 };
 
 describe('PlaylistPlayThrough', () => {
+  it('loops at the edited cadence, resets on manual navigation, pauses and cancels on exit', () => {
+    vi.useFakeTimers();
+    try {
+      const entries = [entry(FIRST_ID, 'First', 0), entry(SECOND_ID, 'Second', 1)];
+      const { unmount } = render(<PlaylistPlayThrough playlist={playlist(entries)} entries={entries}
+        definition={definition} compatibilityIssue={() => null} onExit={vi.fn()} />);
+      const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+      const interval = screen.getByLabelText('Seconds per slide');
+      fireEvent.change(interval, { target: { value: '0' } });
+      expect(screen.getByText('Start slideshow')).toBeDisabled();
+      fireEvent.change(interval, { target: { value: '5' } });
+      fireEvent.click(screen.getByText('Start slideshow'));
+      advance(4000);
+      fireEvent.click(screen.getByText('Next'));
+      advance(4000);
+      expect(screen.getByText('2 of 2')).toBeInTheDocument();
+      advance(1000);
+      expect(screen.getByText('1 of 2')).toBeInTheDocument();
+      fireEvent.change(interval, { target: { value: '3' } });
+      advance(3000);
+      expect(screen.getByText('2 of 2')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Pause slideshow'));
+      advance(6000);
+      expect(screen.getByText('2 of 2')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Start slideshow'));
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops at missing slides and when hidden', () => {
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    try {
+      const entries = [entry(FIRST_ID, 'First', 0), entry(SECOND_ID, 'Missing', 1, 'missing')];
+      render(<PlaylistPlayThrough playlist={playlist(entries)} entries={entries}
+        definition={definition} compatibilityIssue={() => null} onExit={vi.fn()} />);
+      fireEvent.click(screen.getByText('Start slideshow'));
+      hidden.mockReturnValue(true);
+      fireEvent(document, new Event('visibilitychange'));
+      hidden.mockReturnValue(false);
+      act(() => { vi.advanceTimersByTime(10000); });
+      expect(screen.getByText('1 of 2')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Start slideshow'));
+      act(() => { vi.advanceTimersByTime(10000); });
+      expect(screen.getByText('Start slideshow')).toBeDisabled();
+      expect(screen.getByText('2 of 2')).toBeInTheDocument();
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('moves keyboard focus to the enabled sibling at both navigation boundaries and announces the climb', () => {
     const entries = [entry(FIRST_ID, 'First climb', 0), entry(SECOND_ID, 'Second climb', 1)];
     render(<PlaylistPlayThrough playlist={playlist(entries)} entries={entries} definition={definition} compatibilityIssue={() => null} onExit={vi.fn()} />);

@@ -40,7 +40,7 @@ const EFFECT_KINDS = new Set<LightEffectKind>([
   'alternate',
 ]);
 const SPATIAL_KINDS = new Set<SpatialEffectKind>([
-  'ocean-tide', 'tie-dye-spiral', 'matrix-rain', 'snake', 'beach-ball', 'pac-man', 'pong', 'bird-flock', 'frogger', 'pentagram', 'bumblebee', 'fireflies', 'shooting-stars', 'jellyfish', 'embers',
+  'ocean-tide', 'tie-dye-spiral', 'matrix-rain', 'snake', 'beach-ball', 'pac-man', 'pong', 'bird-flock', 'frogger', 'pentagram', 'bumblebee', 'fireflies', 'shooting-stars', 'jellyfish', 'embers', 'twin-satellites', 'snow-flurry', 'radar-sweep', 'candlelight',
 ]);
 
 function validRecipe(raw: Record<string, unknown>): boolean {
@@ -48,7 +48,7 @@ function validRecipe(raw: Record<string, unknown>): boolean {
     case 'ocean-tide': return (raw.direction === 'in' || raw.direction === 'out') && typeof raw.foam === 'number' && raw.foam >= 0 && raw.foam <= 1;
     case 'tie-dye-spiral': return (raw.direction === 'clockwise' || raw.direction === 'counterclockwise') && (raw.arms === 2 || raw.arms === 3 || raw.arms === 4);
     case 'matrix-rain': return (raw.direction === 'down' || raw.direction === 'up') && Number.isInteger(raw.columns) && (raw.columns as number) >= 1 && (raw.columns as number) <= 20;
-    case 'snake': return (raw.direction === 'forward' || raw.direction === 'reverse') && Number.isInteger(raw.bodyLength) && (raw.bodyLength as number) >= 1 && (raw.bodyLength as number) <= 20;
+    case 'snake': return (raw.grow === undefined || typeof raw.grow === 'boolean') && (raw.direction === 'forward' || raw.direction === 'reverse') && Number.isInteger(raw.bodyLength) && (raw.bodyLength as number) >= 1 && (raw.bodyLength as number) <= 20;
     case 'beach-ball': return typeof raw.velocityX === 'number' && Number.isFinite(raw.velocityX) && typeof raw.velocityY === 'number' && Number.isFinite(raw.velocityY) && Number.isInteger(raw.size) && (raw.size as number) >= 1 && (raw.size as number) <= 20;
     case 'pac-man': return (raw.direction === 'forward' || raw.direction === 'reverse') && typeof raw.mouthBeat === 'number' && Number.isFinite(raw.mouthBeat) && raw.mouthBeat > 0;
     case 'pong': return (raw.direction === 'forward' || raw.direction === 'reverse') && Number.isInteger(raw.paddleSize) && (raw.paddleSize as number) >= 1 && (raw.paddleSize as number) <= 20;
@@ -56,7 +56,8 @@ function validRecipe(raw: Record<string, unknown>): boolean {
     case 'frogger': return Number.isInteger(raw.lanes) && (raw.lanes as number) >= 1 && (raw.lanes as number) <= 8;
     case 'pentagram': return typeof raw.fadeRate === 'number' && Number.isFinite(raw.fadeRate) && raw.fadeRate > 0 && raw.fadeRate <= 8;
     case 'bumblebee': return typeof raw.hoverFraction === 'number' && Number.isFinite(raw.hoverFraction) && raw.hoverFraction >= 0 && raw.hoverFraction <= .8;
-    case 'fireflies': case 'shooting-stars': case 'jellyfish': case 'embers': return Object.keys(raw).length === 1;
+    case 'fireflies': case 'shooting-stars': case 'jellyfish': case 'embers':
+    case 'twin-satellites': case 'snow-flurry': case 'radar-sweep': case 'candlelight': return Object.keys(raw).length === 1;
     default: return false;
   }
 }

@@ -37,7 +37,9 @@ function eligible(definition: BoardDefinition, assignments: readonly BoardHoldAs
 export function renderSpatialGroupV1(definition: BoardDefinition, assignments: readonly BoardHoldAssignment[], group: SpatialLightEffectGroup, elapsedMs: number): LightScene {
   // New themes have no historical v1 rendering. Codecs reject such snapshots.
   if (group.recipe.kind === 'bumblebee' || group.recipe.kind === 'fireflies'
-    || group.recipe.kind === 'shooting-stars' || group.recipe.kind === 'jellyfish' || group.recipe.kind === 'embers') return Object.freeze([]);
+    || group.recipe.kind === 'shooting-stars' || group.recipe.kind === 'jellyfish' || group.recipe.kind === 'embers'
+    || group.recipe.kind === 'twin-satellites' || group.recipe.kind === 'snow-flurry'
+    || group.recipe.kind === 'radar-sweep' || group.recipe.kind === 'candlelight') return Object.freeze([]);
   const candidates = eligible(definition, assignments, group);
   if (candidates.length === 0 || group.palette.length === 0) return Object.freeze([]);
   const boardElapsedMs = Math.floor(elapsedMs / BOARD_ANIMATION_FRAME_MS) * BOARD_ANIMATION_FRAME_MS;

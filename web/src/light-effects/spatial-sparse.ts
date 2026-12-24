@@ -79,6 +79,42 @@ function naturalTargets(group: SpatialLightEffectGroup, clock: SpatialLoopClock)
     targets.push({ x, y, brightness, paletteIndex, white });
   };
   switch (group.recipe.kind) {
+    case 'twin-satellites':
+      // Interleave the two trails so even a two-light budget keeps both heads.
+      for (let tail = 0; tail < 3; tail++) {
+        for (let side = 0; side < 2; side++) {
+          const angle = tau * (p * 8 + seed + side / 2 - tail / 24);
+          add(.5 + .37 * Math.cos(angle), .5 + .34 * Math.sin(angle), 1 - tail * .25, side);
+        }
+      }
+      break;
+    case 'snow-flurry':
+      for (let flake = 0; flake < 8; flake++) {
+        const drift = Math.sin(tau * (p * 9 + seed + flake * .27));
+        const fall = fraction(p * (6 + flake % 3) + flake * .43 + seed);
+        add(.14 + flake * .102 + .07 * drift, 1.05 - 1.1 * fall, .87 + .13 * drift, flake);
+      }
+      break;
+    case 'radar-sweep': {
+      const angle = tau * (seed - p * 7);
+      for (let i = 0; i < 6; i++) {
+        const tip = i === 5;
+        add(.5 + i * .09 * Math.cos(angle), .5 + i * .066 * Math.sin(angle),
+          .6 + i * .08, tip ? 1 : 0);
+      }
+      break;
+    }
+    case 'candlelight':
+      for (let candle = 0; candle < 3; candle++) {
+        const x = .32 + candle * .18;
+        const y = candle === 1 ? .5 : .366;
+        const sway = Math.sin(tau * (p * (31 + candle) + seed + candle / 3));
+        const glow = Math.cos(tau * (p * (47 - candle) + candle * .29 + seed));
+        add(x, y - .067, .75 + .2 * glow, 0);
+        add(x, y, 1, 1);
+        add(x + .045 * sway, y + .055, .76 + .24 * sway, 2);
+      }
+      break;
     case 'fireflies':
       for (let n = 0; n < Math.min(8, group.footprint); n += 1) {
         const phase = p * 8 + n * .04 + seed;

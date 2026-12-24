@@ -114,6 +114,26 @@ for these paths. The installer checks compressed and raw sizes and the SHA-256 o
 downloaded gzip bytes;
 do not bypass those checks to accommodate an incorrectly configured host.
 
+## Wall art and slideshows
+
+Choose **Lists → Import list → Wall art collection**. Review the pictures and
+choose **Import as new list** once for each collection you want. Each creates
+eight editable 40° local entries with fresh IDs. These are display pictures
+only. They are bundled offline and stay outside the library until confirmed.
+
+| Collection preview | Examples | Portable file |
+| --- | --- | --- |
+| [Winter Lights](examples/winter-lights.png) | North Star, Snow Day, Eight Nights | [JSON](examples/winter-lights.json) |
+| [Spring Bloom](examples/spring-bloom.png) | First Tulip, Glasswing, After Rain | [JSON](examples/spring-bloom.json) |
+| [Summer Skies](examples/summer-skies.png) | Sail Away, Surf Break, Campfire | [JSON](examples/summer-skies.json) |
+| [Autumn Glow](examples/autumn-glow.png) | Maple Gold, Jack Lantern, Owl at Dusk | [JSON](examples/autumn-glow.json) |
+| [After Hours](examples/after-hours.png) | Northern Veil, Orbit, Neon Diamond | [JSON](examples/after-hours.json) |
+
+Choose **Play list**, set seconds per slide and press **Start slideshow**.
+The default is ten seconds. Use **Keep screen awake** for continuous display.
+Hiding the app pauses advance. Each slide is a separate still, so a static
+picture can exceed the 20-light animation limit. See [tablet delivery](docs/TABLET.md).
+
 ## Development
 
 CruxControl is a client-only React 19 + Vite 6 TypeScript PWA. The repository also

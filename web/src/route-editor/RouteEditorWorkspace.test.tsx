@@ -136,6 +136,10 @@ describe('RouteEditorWorkspace', () => {
   it('applies editable spatial presets without fake assignments and paints independent targets', () => {
     render(<RouteEditorWorkspace definition={kilterFullride7x10Definition} draft={draft} repository={repository} onBack={vi.fn()}/>);
     fireEvent.click(screen.getByRole('button', { name: /Snake 7 lights/ }));
+    const growth = screen.getByRole('checkbox', { name: /Eat and grow/ });
+    expect(growth).toBeChecked();
+    fireEvent.click(growth);
+    expect(growth).not.toBeChecked();
     expect(screen.getByLabelText('Effect target')).toHaveValue('unused');
     expect(screen.getByLabelText('Effect cycle time')).toHaveValue('150000');
     expect(screen.getByLabelText('Effect cycle time')).toHaveAttribute('max', '180000');

@@ -23,7 +23,7 @@ describe('v2 actor ordering, identity and contacts', () => {
     'keeps Snake body on recent cyclic head positions when going %s',
     (direction) => {
       for (const seed of [0, 7, 42]) {
-        // 122 frames permit a 61-edge DFS tour: one graph step per frame.
+        // Use a 122-step closed circuit with one head move per frame.
         const group: SpatialLightEffectGroup = {
           ...createSpatialPreset('snake', seed),
           periodMs: 61000,

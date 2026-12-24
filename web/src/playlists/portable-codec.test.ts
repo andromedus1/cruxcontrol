@@ -135,7 +135,7 @@ describe('portable playlist codec', () => {
     assignmentsOf(value).forEach((assignment) => delete assignment.effectGroupId);
     expect(JSON.parse(encodePortablePlaylist(decodePortablePlaylist(value)))).toEqual(value);
   });
-  it.each(['fireflies', 'shooting-stars', 'jellyfish', 'embers'])('round-trips authored %s and rejects unsupported recipes', (kind) => {
+  it.each(['fireflies', 'shooting-stars', 'jellyfish', 'embers', 'twin-satellites', 'snow-flurry', 'radar-sweep', 'candlelight'])('round-trips authored %s and rejects unsupported recipes', (kind) => {
     const value = clone();
     const group = { model: 'spatial', id: `${kind}-bg`, recipeVersion: 2, recipe: { kind }, seed: -7,
       palette: [131, 27], periodMs: 61_000, intensity: .4, footprint: 3,
