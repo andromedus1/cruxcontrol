@@ -28,3 +28,10 @@ Native tests exercise these transitions. Verify lock and app switching on hardwa
 Android can deliver the disconnect callback after resume. Allow three seconds
 for that report, bound to the retained connection generation. Test both callback
 orders, expiry, a second drop and explicit disconnect.
+
+## Manual disconnect
+
+The shared connection row now offers Disconnect in place of Connect when
+paired. It remains accessible from climb details and the editor, cancels
+active diagnostics and leaves the current selection intact. Test explicit
+disconnect, delayed callbacks after wake, a later pause and deliberate pairing.

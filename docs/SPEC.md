@@ -47,7 +47,10 @@ operates over, and the constraints it must satisfy. The _why_ lives in
   persistent workspace header above library navigation and the editor. A mobile
   climb-details modal retains its own accessible connection row; desktop detail and
   playlist play-through use the workspace header. Selecting or editing a climb
-  never opens the Bluetooth chooser automatically.
+  never opens the Bluetooth chooser automatically. While connected, Disconnect
+  replaces Connect in the same row. It ends board control without clearing the
+  lights or leaving the current view. Manual disconnect cancels wake retries.
+  An unconfirmed release offers Retry disconnect.
 - The first adapter controls the Kilter Fullride 7x10 via Web Bluetooth.
 - Automatically light the selected climb when a board is connected, including on
   connection and as the user changes climbs or edits the visible scene. Coalesce rapid

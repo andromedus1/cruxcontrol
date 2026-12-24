@@ -9,7 +9,9 @@ export function BoardControlBar({ controller }: BoardControlBarProps) {
   const state = useBoardLightState(controller);
   const transport = state.transport;
   const busy = ['selecting', 'connecting', 'disconnecting'].includes(transport.status);
-  const canConnect = Boolean(controller) &&
+  const retryDisconnect = transport.status === 'error' && transport.error.code === 'disconnected'
+    && transport.device !== null;
+  const canConnect = Boolean(controller) && !retryDisconnect &&
     (transport.status === 'disconnected' ||
       (transport.status === 'error' && transport.error.recoverable));
 
@@ -36,6 +38,12 @@ export function BoardControlBar({ controller }: BoardControlBarProps) {
       <span className={`connection-dot connection-dot--${transport.status}`} aria-hidden="true" />
       <span className="board-control-bar__status" role="status" aria-label="Board connection">{label}</span>
       {canConnect && <button className="button button--secondary" type="button" onClick={connect}>{connectLabel}</button>}
+      {controller && (transport.status === 'connected' || retryDisconnect) && (
+        <button className="button button--secondary" type="button"
+          onClick={() => void controller.disconnect().catch(() => undefined)}>
+          {retryDisconnect ? 'Retry disconnect' : 'Disconnect'}
+        </button>
+      )}
       {busy && <span className="board-control-bar__busy" aria-hidden="true">•••</span>}
     </div>
   );

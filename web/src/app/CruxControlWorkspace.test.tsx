@@ -615,6 +615,31 @@ describe('CruxControlWorkspace', () => {
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
   });
 
+  it('disconnects in the editor and keeps the playlist offline until Connect', async () => {
+    const list = playlist('Circuit', [{ kind: 'local', id: original.id }]);
+    const runtime = runtimeWith({ list: listCollections([original], []) }, {
+      list: vi.fn().mockResolvedValue([list]),
+    });
+    const transport = new MockBoardByteTransport();
+    const controller = createFullrideLightController({ definition: runtime.installation.definition, transport });
+    render(<CruxControlWorkspace runtime={{ ...runtime, controller }} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Lists.*1 list/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play list' }));
+    expect(await screen.findByRole('button', { name: 'Disconnect' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit climb' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
+    expect(await screen.findByText('Board disconnected')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Original');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(await screen.findByRole('heading', { name: 'Circuit' })).toBeVisible();
+    expect(transport.operations.filter(op => op.type === 'connect')).toHaveLength(1);
+    expect(transport.operations.filter(op => op.type === 'disconnect')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    await screen.findByText(/Connected ·/);
+    expect(transport.operations.filter(op => op.type === 'connect')).toHaveLength(2);
+  });
+
   it('unwinds playlist options, View and Edit in order with Android Back', async () => {
     const backNavigation = createBackNavigation();
     const list = playlist('Circuit', [{ kind: 'local', id: original.id }]);

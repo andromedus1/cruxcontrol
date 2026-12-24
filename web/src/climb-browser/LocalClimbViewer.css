@@ -170,6 +170,7 @@ button {
 }
 .board-control-bar__status {
   flex: 1;
+  overflow-wrap: anywhere;
 }
 .connection-dot {
   width: 9px;

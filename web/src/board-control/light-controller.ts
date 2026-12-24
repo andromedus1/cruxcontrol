@@ -257,6 +257,7 @@ export function createFullrideLightController(
     requestAndConnect: () => connect(() => options.transport.requestAndConnect()),
     reconnect: (deviceId) => connect(() => options.transport.reconnect(deviceId)),
     async disconnect() {
+      diagnosticAbort?.abort();
       if (pendingPreview) {
         pendingPreview.resolve(SUPERSEDED);
         pendingPreview = null;
