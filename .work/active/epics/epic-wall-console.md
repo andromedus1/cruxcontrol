@@ -13,6 +13,22 @@ updated: 2026-12-24
 
 # Dedicated Android wall console
 
+## Session handoff, 2026-12-24
+
+Andrew reported a good session at the wall and is happy with the tablet as it
+stands. Continue using the handheld A11 as the primary controller. No install
+or library import is pending. For future in-place updates from the laptop,
+follow the [tablet checklist](../../../docs/TABLET.md).
+
+PRs #49–53 are on main through `9a0e706`. They cover artwork packs, slideshow,
+Snake and other effects, playlist controls and navigation, Bluetooth continuity,
+backup compatibility, [editor scrolling](../features/editor-board-scrolling.md)
+and manual Disconnect. The live [gateway codec](../../backlog/idea-vault-codec-drift.md)
+matches. Confirm a fresh tablet backup receipt separately.
+
+Resume with Andrew’s next observations. Run `.work/bin/work-view --stage review`
+for the six feature checklists before recording specific device results.
+
 ## Target and first install
 
 Samsung Galaxy Tab A11 Wi-Fi, gray international SM-X133, 4 GB RAM and 64 GB
